@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-const CHANNELS = new Set(['state', 'toast', 'flyout:ask', 'countdown']);
+const CHANNELS = new Set(['state', 'toast', 'flyout:ask']);
 
 contextBridge.exposeInMainWorld('sundial', {
   state: () => ipcRenderer.invoke('state'),

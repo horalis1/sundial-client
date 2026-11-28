@@ -46,14 +46,10 @@ let pairReason = '';
 let lastSnap = null;
 let lastTrayState = null;
 let leftOff = null;
-let countdownWin = null;
-let countdownEndsAt = null;
 
 const LOCK_COLORS = ['#D9480F', '#2457C5', '#0B7A75', '#C4314B', '#7B4FC9', '#2E7D32', '#4A4A4A'];
 const LEFT_OFF_MAX_WIDTH = 1920;
 const LEFT_OFF_WAIT_MS = 1500;
-const COUNTDOWN_SIZE = { width: 213, height: 96 };
-const HIDE_BEFORE_PICTURE_MS = 150;
 
 function appearance() {
   return getState().appearance;
@@ -157,12 +153,8 @@ export function showLock() {
   if (lockWanted) return;
   lockWanted = true;
   flyoutWin?.hide();
-  const hadCountdown = countdownEndsAt != null;
-  countdown(null);
   leftOff = null;
-  const picture = appearance().showLeftOff
-    ? new Promise((resolve) => { setTimeout(resolve, hadCountdown ? HIDE_BEFORE_PICTURE_MS : 0); }).then(takeLeftOff).catch(() => {})
-    : Promise.resolve();
+  const picture = appearance().showLeftOff ? takeLeftOff().catch(() => {}) : Promise.resolve();
   const timeout = new Promise((resolve) => { setTimeout(resolve, LEFT_OFF_WAIT_MS); });
   Promise.race([picture, timeout]).then(() => {
     if (lockWanted) startLockWindows();
@@ -251,48 +243,6 @@ function nextToast() {
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
   else send();
   toastTimer = setTimeout(nextToast, currentToast.timeoutMs);
-}
-
-function cornerBounds({ width, height }) {
-  const display = screen.getPrimaryDisplay();
-  const wa = display.workArea;
-  const panelOnTop = wa.y > display.bounds.y && wa.y + wa.height >= display.bounds.y + display.bounds.height;
-  return { x: wa.x + wa.width - width - 12, y: panelOnTop ? wa.y + 12 : wa.y + wa.height - height - 12, width, height };
-}
-
-function ensureCountdown() {
-  if (countdownWin && !countdownWin.isDestroyed()) return countdownWin;
-  countdownWin = new BrowserWindow({
-    ...COUNTDOWN_SIZE, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
-    skipTaskbar: true, alwaysOnTop: true, focusable: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
-    title: 'Sundial', icon: appIcon(), webPreferences,
-  });
-  countdownWin.setIgnoreMouseEvents(true);
-  countdownWin.setAlwaysOnTop(true, 'screen-saver');
-  countdownWin.loadFile(pageUrl('countdown'));
-  return countdownWin;
-}
-
-export function countdown(endsAt) {
-  if (endsAt == null || lockWanted) {
-    if (countdownEndsAt == null) return;
-    countdownEndsAt = null;
-    if (countdownWin && !countdownWin.isDestroyed()) countdownWin.hide();
-    return;
-  }
-  const firstShow = countdownEndsAt == null;
-  countdownEndsAt = endsAt;
-  const win = ensureCountdown();
-  const send = () => {
-    if (countdownEndsAt == null || win.isDestroyed()) return;
-    win.webContents.send('countdown', { endsAt: countdownEndsAt, color: appearance().lockColor });
-    win.setBounds(cornerBounds(COUNTDOWN_SIZE));
-    if (!win.isVisible()) win.showInactive();
-    win.setAlwaysOnTop(true, 'screen-saver');
-    if (firstShow) capture(win, 'countdown', 1500);
-  };
-  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
-  else send();
 }
 
 function ensureFlyout() {
@@ -443,6 +393,4 @@ export function init() {
   screen.on('display-removed', () => lockWanted && createLockWindows());
 }
 
-export const uiApi = {
-  showLock, hideLock, lockVisible, toast, update, showPair, openFlyout, countdown,
-};
+export const uiApi = { showLock, hideLock, lockVisible, toast, update, showPair, openFlyout };
