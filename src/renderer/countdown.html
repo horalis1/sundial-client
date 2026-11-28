@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Sundial</title>
+  <style>
+    @font-face { font-family: 'Sundial Roboto'; src: url('fonts/Roboto.ttf') format('truetype'); font-weight: 100 900; }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; cursor: default; user-select: none; }
+    svg { display: block; width: 100%; height: 100%; }
+    text { font-family: 'Sundial Roboto', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; }
+    :root { --lock: #D9480F; }
+    #edge-dark { stop-color: var(--lock); }
+    #edge-light { stop-color: color-mix(in srgb, var(--lock) 70%, white); }
+    #num { font-variant-numeric: tabular-nums; fill: color-mix(in srgb, var(--lock) 70%, white); }
+    #num.tick { animation: tick .4s ease-out; }
+    @keyframes tick { from { fill-opacity: .45; } to { fill-opacity: 1; } }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 71 32" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" aria-live="polite">
+    <defs>
+      <linearGradient id="fill" x1="0.103656" y1="0.232106" x2="0.798571" y2="0.980697">
+        <stop offset="0%" stop-color="#292929"/>
+        <stop offset="100%" stop-color="#434343"/>
+      </linearGradient>
+      <linearGradient id="stroke" x1="0.988148" y1="1" x2="0.282164" y2="0.326629">
+        <stop id="edge-dark" offset="0%"/>
+        <stop id="edge-light" offset="100%"/>
+      </linearGradient>
+    </defs>
+    <path d="M11.440104,0L69,0v30h-69l.000001-18.925782Q10.296094,1.107422,11.440104,0Z" transform="translate(1 1)"
+      fill="url(#fill)" stroke="url(#stroke)" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="bevel"/>
+    <text id="num" x="6.544609" y="24.907629" font-size="20" font-weight="700">10</text>
+    <text id="label" x="30.845983" y="24.402318" font-size="6" font-weight="400" fill="#fff">seconds left</text>
+  </svg>
+  <script src="countdown.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 Sundial runs on a child's Windows or Linux PC and enforces the screen time and app limits a parent sets on the Sundial website. The website and server live in the [sundial-server](https://github.com/horalis1/sundial-server) repository.
 
 - **Daily screen time and allowed hours**, shared across all of a child's PCs.
-- **Warnings** at 15, 5 and 1 minute left.
+- **Warnings** at 15, 5 and 1 minute left, then a red countdown above the taskbar clock for the last 10 seconds.
 - **A full-screen lock** when time is up or outside allowed hours, with *Ask for more time*, *Parent PIN* and *Sign out*.
 - **Requests for more time** that a parent approves or declines on the website. The PC unlocks within seconds.
 - **App and game limits:** a daily limit per app, or block it completely.
@@ -102,6 +102,7 @@ Run a Sundial server locally first (see the server repository). The `--dev` mode
 | `--reset` | Forget the pairing on this Windows account. |
 | `--dev` | Faster time, and Ctrl+Shift+Q dismisses the lock for 2 minutes. |
 | `--windowed-lock` | (with `--dev`) Show the lock screen in a normal window. |
+| `--time-left=<time>` | (with `--dev`) Pretend this much screen time is left, in real time: `45`, `45s`, `2m`, `1m30s` or `1h`. It counts down only while the PC is in use, then locks. Use it to test the warnings, the 10-second countdown and the lock. |
 | `--user-data=<folder>` | (with `--dev`) Keep settings and pairing in this folder, so testing doesn't touch an installed copy. |
 | `--watchdog` | Run the restart watchdog in development (it's always on in the installed app). |
 
