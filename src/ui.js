@@ -1,5 +1,5 @@
 import {
-  app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen,
+  app, BrowserWindow, Tray, Menu, desktopCapturer, nativeImage, nativeTheme, ipcMain, screen,
 } from 'electron';
 import { execFile } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import os from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as engine from './engine.js';
-import { getState } from './store.js';
+import { getState, saveState } from './store.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const preload = join(here, 'preload.cjs');
@@ -45,6 +45,39 @@ let pairWin = null;
 let pairReason = '';
 let lastSnap = null;
 let lastTrayState = null;
+let leftOff = null;
+
+const LOCK_COLORS = ['#D9480F', '#2457C5', '#0B7A75', '#C4314B', '#7B4FC9', '#2E7D32', '#4A4A4A'];
+const LEFT_OFF_MAX_WIDTH = 1920;
+const LEFT_OFF_WAIT_MS = 1500;
+
+function appearance() {
+  return getState().appearance;
+}
+
+function lockBackground() {
+  const { theme, lockColor } = appearance();
+  const dark = theme === 'dark' || (theme === 'system' && nativeTheme.shouldUseDarkColors);
+  return dark ? '#141414' : lockColor;
+}
+
+async function takeLeftOff() {
+  const display = screen.getPrimaryDisplay();
+  const scale = Math.min(1, LEFT_OFF_MAX_WIDTH / (display.size.width * display.scaleFactor));
+  const thumbnailSize = {
+    width: Math.round(display.size.width * display.scaleFactor * scale),
+    height: Math.round(display.size.height * display.scaleFactor * scale),
+  };
+  const appName = engine.foregroundName();
+  if (engine.DEV && process.env.SD_LEFT_OFF_IMAGE) {
+    leftOff = { image: nativeImage.createFromPath(process.env.SD_LEFT_OFF_IMAGE).toDataURL(), at: Date.now(), app: appName || 'Minecraft' };
+    return;
+  }
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize });
+  const source = sources.find((s) => s.display_id === String(display.id)) || sources[0];
+  if (!source || source.thumbnail.isEmpty()) return;
+  leftOff = { image: `data:image/jpeg;base64,${source.thumbnail.toJPEG(85).toString('base64')}`, at: Date.now(), app: appName };
+}
 
 const webPreferences = { preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false };
 const pageUrl = (name) => join(here, 'renderer', `${name}.html`);
@@ -64,7 +97,7 @@ function createWindowedLock() {
   destroyLockWindows();
   const win = new BrowserWindow({
     width: 1280, height: 760, show: false, title: 'Sundial lock screen (preview)', icon: appIcon(),
-    backgroundColor: '#0a1830', autoHideMenuBar: true, webPreferences,
+    backgroundColor: lockBackground(), autoHideMenuBar: true, webPreferences,
   });
   win.isPrimary = true;
   win.loadFile(pageUrl('lock'), { query: { primary: '1' } });
@@ -83,7 +116,7 @@ function createLockWindows() {
     const win = new BrowserWindow({
       x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
       frame: false, show: false, resizable: false, movable: false, minimizable: false, maximizable: false,
-      fullscreenable: true, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#0a1830',
+      fullscreenable: true, skipTaskbar: true, alwaysOnTop: true, backgroundColor: lockBackground(),
       title: 'Sundial', icon: appIcon(), webPreferences,
     });
     win.isPrimary = d.id === primary.id;
@@ -120,6 +153,15 @@ export function showLock() {
   if (lockWanted) return;
   lockWanted = true;
   flyoutWin?.hide();
+  leftOff = null;
+  const picture = appearance().showLeftOff ? takeLeftOff().catch(() => {}) : Promise.resolve();
+  const timeout = new Promise((resolve) => { setTimeout(resolve, LEFT_OFF_WAIT_MS); });
+  Promise.race([picture, timeout]).then(() => {
+    if (lockWanted) startLockWindows();
+  });
+}
+
+function startLockWindows() {
   createLockWindows();
   clearInterval(lockGuard);
   if (WINDOWED_LOCK) return;
@@ -141,8 +183,20 @@ export function showLock() {
 export function hideLock() {
   if (!lockWanted) return;
   lockWanted = false;
+  leftOff = null;
   clearInterval(lockGuard);
   destroyLockWindows();
+}
+
+function setAppearance(changes = {}) {
+  const next = { ...appearance() };
+  if (LOCK_COLORS.includes(changes.lockColor)) next.lockColor = changes.lockColor;
+  if (['light', 'dark', 'system'].includes(changes.theme)) next.theme = changes.theme;
+  if (typeof changes.showLeftOff === 'boolean') next.showLeftOff = changes.showLeftOff;
+  getState().appearance = next;
+  saveState();
+  update(engine.snapshot());
+  return next;
 }
 
 export function toast(t) {
@@ -289,6 +343,8 @@ export function init() {
   ipcMain.handle('state', () => engine.snapshot());
   ipcMain.handle('request', (e, d) => engine.sendRequest(d || {}));
   ipcMain.handle('pin', (e, d) => engine.pinAction(d || {}));
+  ipcMain.handle('leftoff', () => leftOff);
+  ipcMain.handle('appearance', (e, d) => setAppearance(d || {}));
   ipcMain.handle('signout', () => {
     execFile('shutdown.exe', ['/l'], { windowsHide: true });
     return true;

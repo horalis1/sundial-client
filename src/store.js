@@ -21,6 +21,7 @@ const DEFAULTS = {
   clockChangedSinceSync: false,
   warningsShown: { date: null, keys: [] },
   pinFails: { count: 0, until: 0 },
+  appearance: { lockColor: '#D9480F', theme: 'system', showLeftOff: true },
 };
 
 let state = null;
@@ -38,7 +39,8 @@ export async function loadState() {
       const raw = readFileSync(file);
       const startsWithBrace = raw[0] === 0x7b;
       const json = startsWithBrace ? raw.toString('utf8') : (await safeStorage.decryptStringAsync(raw)).result;
-      state = { ...state, ...JSON.parse(json) };
+      const saved = JSON.parse(json);
+      state = { ...state, ...saved, appearance: { ...DEFAULTS.appearance, ...saved.appearance } };
     } catch (err) {
       console.error('Could not read saved state, starting fresh:', err.message);
     }
@@ -69,7 +71,7 @@ export function saveState({ now = false } = {}) {
 }
 
 export function resetPairing() {
-  const keep = { server: state.server, clockCorrectionMs: state.clockCorrectionMs };
+  const keep = { server: state.server, clockCorrectionMs: state.clockCorrectionMs, appearance: state.appearance };
   state = { ...structuredClone(DEFAULTS), ...keep };
   saveState({ now: true });
   return state;

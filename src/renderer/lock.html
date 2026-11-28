@@ -6,101 +6,140 @@
   <title>Sundial</title>
   <link rel="stylesheet" href="fluent.css">
   <style>
-    :root { color-scheme: dark; --accent: #4cc2ff; --text: #fff; --text-2: rgba(255,255,255,.72); --stroke: rgba(255,255,255,.12);
-      --control: rgba(255,255,255,.08); --control-hover: rgba(255,255,255,.12); --danger: #ff99a4; }
-    body {
-      color: #fff; overflow: hidden; cursor: default;
-      background:
-        radial-gradient(900px 600px at 15% 10%, rgba(76, 150, 255, .35), transparent 60%),
-        radial-gradient(800px 700px at 90% 100%, rgba(255, 160, 70, .22), transparent 60%),
-        radial-gradient(600px 500px at 70% 20%, rgba(120, 90, 255, .18), transparent 60%),
-        linear-gradient(160deg, #0b1d3d 0%, #08132a 55%, #0d1a33 100%);
+    :root {
+      color-scheme: dark; --lock: #D9480F; --bg: var(--lock); --text: #fff; --text-2: rgba(255, 255, 255, .82); --text-3: rgba(255, 255, 255, .68);
+      --line: rgba(255, 255, 255, .75); --panel: rgba(255, 255, 255, .12); --panel-line: rgba(255, 255, 255, .28);
+      --primary-bg: #fff; --primary-text: var(--lock); --danger: #fff2ee;
     }
-    .brand { position: fixed; top: 28px; left: 32px; display: flex; align-items: center; gap: 10px; font: 600 15px var(--font-display); opacity: .9; }
-    .brand img { width: 28px; height: 28px; }
-    .center { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; }
-    .panel { width: min(520px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
-    .badge {
-      width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px;
-      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.22), rgba(255,255,255,.06));
-      border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2);
-    }
-    .badge .ic { width: 48px; height: 48px; color: #ffd27a; }
-    h1 { font-size: 34px; line-height: 42px; }
-    .who { font-size: 13px; color: var(--text-2); letter-spacing: .2px; display: flex; align-items: center; gap: 8px; }
-    .who .avatar { width: 24px; height: 24px; font-size: 11px; }
-    .lead { color: var(--text-2); font-size: 16px; line-height: 24px; max-width: 460px; }
-    .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
-    .btn { height: 40px; padding: 0 20px; font-size: 15px; border-radius: 6px; }
-    .btn.primary { background: #fff; color: #0b1d3d; }
-    .btn.primary:hover { background: rgba(255,255,255,.88); }
-    .card {
-      width: 100%; margin-top: 8px; padding: 20px; border-radius: 10px; text-align: left; display: flex; flex-direction: column; gap: 12px;
-      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(20px);
-    }
-    .card h3 { font-size: 15px; }
-    .card .row { display: flex; gap: 8px; justify-content: flex-end; }
-    .seg button { height: 36px; }
-    .seg button.on { background: #fff; color: #0b1d3d; }
-    .status { display: flex; align-items: center; gap: 12px; }
-    .clock { position: fixed; left: 40px; bottom: 36px; }
-    .clock .time { font: 600 64px/1 var(--font-display); letter-spacing: -1px; }
-    .clock .date { font-size: 18px; color: var(--text-2); margin-top: 8px; }
-    .corner { position: fixed; right: 32px; bottom: 32px; display: flex; gap: 12px; align-items: center; color: var(--text-2); font-size: 12px; }
-    .corner .btn { height: 32px; font-size: 13px; padding: 0 12px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #6ccb5f; display: inline-block; }
-    .dot.off { background: #9a9a9a; }
-    input { height: 40px; font-size: 18px; letter-spacing: 6px; text-align: center; background: rgba(255,255,255,.08); color: #fff; }
-    textarea { background: rgba(255,255,255,.08); color: #fff; }
-    .secondary-only .actions, .secondary-only .card, .secondary-only .corner { display: none !important; }
+    :root.dark { --bg: #141414; --text-2: rgba(255, 255, 255, .78); --line: rgba(255, 255, 255, .6); --panel: rgba(255, 255, 255, .06); --panel-line: rgba(255, 255, 255, .14);
+      --primary-bg: var(--lock); --primary-text: #fff; --danger: #ff99a4; }
+    body { color: var(--text); background: var(--bg); overflow: hidden; cursor: default; user-select: none; }
+    .brand { position: fixed; top: 40px; left: 64px; display: flex; align-items: center; gap: 10px; font: 600 16px var(--font-display); }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); }
+    .clock { position: fixed; top: 32px; right: 64px; text-align: right; }
+    .clock .time { font: 600 40px/1.1 var(--font-display); }
+    .clock .date { font-size: 14px; color: var(--text-2); margin-top: 4px; }
+    .stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8vw; padding: 120px 64px; }
+    .main { width: min(560px, 100%); }
+    .eyebrow { font-size: 17px; color: var(--text-2); }
+    h1 { font: 600 96px/1.02 var(--font-display); letter-spacing: -2px; margin: 6px 0 22px -4px; }
+    h1.long { font-size: 64px; letter-spacing: -1px; }
+    .lead { font-size: 21px; line-height: 30px; color: var(--text-2); }
+    .actions { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+    .btn { height: 52px; padding: 0 28px; font-size: 16px; border-radius: 6px; border: 1.5px solid var(--line); background: transparent; color: var(--text); }
+    .btn:hover { background: rgba(255, 255, 255, .12); }
+    .btn.primary { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text); font-weight: 600; min-width: 230px; }
+    .btn.primary:hover { filter: brightness(.95); background: var(--primary-bg); }
+    .btn.small { height: 40px; padding: 0 18px; font-size: 14px; }
+    .status { display: flex; gap: 12px; margin-top: 44px; font-size: 16px; }
+    .status .sub { color: var(--text-3); font-size: 14px; margin-top: 4px; }
+    .status .spinner { width: 20px; height: 20px; border-color: rgba(255, 255, 255, .3); border-top-color: #fff; flex: none; margin-top: 1px; }
+    .panel { margin-top: 32px; padding: 22px; border-radius: 10px; background: var(--panel); border: 1px solid var(--panel-line); display: flex; flex-direction: column; gap: 14px; max-width: 480px; }
+    .panel h3 { font-size: 16px; }
+    .panel .row { display: flex; gap: 10px; justify-content: flex-end; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chips button { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--panel-line); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+    .chips button.on { background: #fff; border-color: #fff; color: #1b1b1b; font-weight: 600; }
+    input, textarea { background: rgba(0, 0, 0, .18); color: #fff; border: 1px solid var(--panel-line); }
+    input::placeholder, textarea::placeholder { color: var(--text-3); }
+    input#pin { height: 44px; font-size: 20px; letter-spacing: 8px; text-align: center; }
+    .error { color: var(--danger); min-height: 18px; font-size: 13px; }
+    .left-off { width: min(420px, 32vw); }
+    .shot { position: relative; display: block; width: 100%; padding: 0; font: inherit; border: 2px solid rgba(255, 255, 255, .85); border-radius: 8px; overflow: hidden; cursor: zoom-in; background: #000;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+    .shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .shot .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 18px; background: rgba(20, 20, 20, .82); text-align: left; color: #fff; }
+    .shot .cap span { display: block; font-size: 12px; opacity: .85; }
+    .shot .cap b { font-size: 15px; }
+    .shot .expand { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: rgba(20, 20, 20, .7); display: grid; place-items: center; }
+    .shot .expand::before { content: ""; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 2px;
+      clip-path: polygon(0 0, 35% 0, 35% 15%, 15% 15%, 15% 35%, 0 35%, 0 65%, 15% 65%, 15% 85%, 35% 85%, 35% 100%, 65% 100%, 65% 85%, 85% 85%, 85% 65%, 100% 65%, 100% 35%, 85% 35%, 85% 15%, 65% 15%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+    .left-off p { font-size: 14px; color: var(--text-2); margin-top: 16px; line-height: 22px; }
+    .foot { position: fixed; left: 64px; right: 64px; bottom: 36px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--text-2); }
+    .link { background: none; border: 0; color: var(--text-2); font: inherit; cursor: pointer; padding: 4px 0; }
+    .link:hover { color: var(--text); text-decoration: underline; }
+    .viewer { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; z-index: 10; }
+    .viewer .bar { height: 72px; flex: none; background: var(--bg); display: flex; align-items: center; gap: 16px; padding: 0 32px; }
+    .viewer .bar img { width: 28px; height: 28px; border-radius: 6px; }
+    .viewer .bar .grow { flex: 1; }
+    .viewer .bar span { display: block; font-size: 12px; color: var(--text-2); }
+    .viewer .bar b { font-size: 17px; }
+    .viewer .tag { padding: 4px 16px; border-radius: 14px; background: rgba(255, 255, 255, .18); font-size: 13px; font-weight: 600; }
+    .viewer .esc { font-size: 12px; color: var(--text-2); margin-left: 24px; }
+    .viewer .back { background: #fff; color: var(--lock); border-color: #fff; font-weight: 600; height: 40px; }
+    :root.dark .viewer .back { background: var(--lock); color: #fff; border-color: var(--lock); }
+    .viewer .pic { flex: 1; min-height: 0; position: relative; }
+    .viewer .pic img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .viewer .note { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 10px 28px; border-radius: 22px; background: rgba(30, 30, 30, .85); font-size: 14px; white-space: nowrap; }
+    .secondary-only .actions, .secondary-only .panel, .secondary-only .status, .secondary-only .left-off, .secondary-only .foot { display: none !important; }
+    @media (max-width: 1100px) { .left-off { display: none; } h1 { font-size: 72px; } }
   </style>
 </head>
 <body>
   <div class="brand"><img src="../vendor/icons/png/sundial-64.png" alt=""><span>Sundial</span></div>
+  <div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div>
 
-  <div class="center">
-    <div class="panel">
-      <div class="badge"><span class="ic" id="badge-icon" style="--icon:url(../vendor/icons/hourglass.svg)"></span></div>
-      <div class="who" id="who"></div>
-      <h1 id="title">Your screen time is up</h1>
+  <div class="stage">
+    <div class="main">
+      <div class="eyebrow" id="who"></div>
+      <h1 id="title">Time’s up.</h1>
       <p class="lead" id="lead"></p>
 
       <div class="actions" id="actions">
-        <button class="btn primary" id="ask-btn"></button>
-        <button class="btn" id="pin-btn"></button>
+        <button class="btn primary" id="ask-btn">Ask for more time</button>
+        <button class="btn" id="pin-btn">Parent PIN</button>
       </div>
 
-      <div class="card hidden" id="ask-card">
+      <div class="status hidden" id="status">
+        <div class="spinner" id="wait-spin"></div>
+        <div><div id="wait-title"></div><div class="sub" id="wait-sub"></div></div>
+      </div>
+
+      <div class="panel hidden" id="ask-card">
         <h3>How much more time do you need?</h3>
-        <div class="seg" id="ask-amt">
+        <div class="chips" id="ask-amt">
           <button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="60">1 hr</button><button data-v="120">2 hr</button>
         </div>
         <textarea id="ask-msg" maxlength="200" placeholder="Add a note for your parent (optional)"></textarea>
         <div class="error" id="ask-err"></div>
-        <div class="row"><button class="btn" data-cancel>Cancel</button><button class="btn primary" id="ask-send">Send request</button></div>
+        <div class="row"><button class="btn small" data-cancel>Cancel</button><button class="btn small primary" id="ask-send" style="min-width:0">Send request</button></div>
       </div>
 
-      <div class="card hidden" id="wait-card">
-        <div class="status"><div class="spinner" id="wait-spin"></div><div><h3 id="wait-title">Waiting for a parent…</h3>
-          <p class="muted small" id="wait-sub"></p></div></div>
-      </div>
-
-      <div class="card hidden" id="pin-card">
+      <div class="panel hidden" id="pin-card">
         <h3>Parent PIN</h3>
         <input type="password" id="pin" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="••••••">
-        <div class="seg" id="pin-amt">
+        <div class="chips" id="pin-amt">
           <button data-v="30">30 min</button><button data-v="60">1 hr</button><button data-v="120">2 hr</button><button data-v="today">Rest of today</button>
         </div>
         <div class="error" id="pin-err"></div>
-        <div class="row"><button class="btn" data-cancel>Cancel</button><button class="btn primary" id="pin-send">Unlock</button></div>
+        <div class="row"><button class="btn small" data-cancel>Cancel</button><button class="btn small primary" id="pin-send" style="min-width:0">Unlock</button></div>
       </div>
+    </div>
+
+    <div class="left-off hidden" id="left-off">
+      <button class="shot" id="shot" title="See it full size">
+        <img id="shot-img" alt="">
+        <span class="expand"></span>
+        <span class="cap"><span>Where you left off</span><b id="shot-title"></b></span>
+      </button>
+      <p id="shot-note"></p>
     </div>
   </div>
 
-  <div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div>
-  <div class="corner">
+  <div class="foot">
+    <button class="link" id="signout">Sign out</button>
     <span id="conn"></span>
-    <button class="btn" id="signout"><span class="ic" style="--icon:url(../vendor/icons/signout.svg)"></span>Sign out</button>
+  </div>
+
+  <div class="viewer hidden" id="viewer">
+    <div class="bar">
+      <img src="../vendor/icons/png/sundial-64.png" alt="">
+      <div class="grow"><span id="viewer-when"></span><b id="viewer-title"></b></div>
+      <span class="tag">View only</span>
+      <div class="grow" style="text-align:right"><span class="esc" style="display:inline">Esc</span></div>
+      <button class="btn small back" id="viewer-back">Back to lock screen</button>
+    </div>
+    <div class="pic"><img id="viewer-img" alt=""><div class="note" id="viewer-note"></div></div>
   </div>
 
   <script src="common.js"></script>

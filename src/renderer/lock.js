@@ -5,18 +5,31 @@ if (!primary) document.body.classList.add('secondary-only');
 let snap = null;
 let mode = 'idle';
 let sending = false;
+let leftOff = null;
 const askAmount = segmented($('ask-amt'), 30);
 const pinAmount = segmented($('pin-amt'), 30);
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 
 const TITLES = {
-  limit: 'Your screen time is up',
-  schedule: "It's not screen time right now",
-  noaccess: 'No screen time today',
+  limit: 'Time’s up.',
+  schedule: 'Not right now.',
+  noaccess: 'No screen time today.',
 };
-const REASON_ICONS = { limit: 'hourglass', schedule: 'clock', noaccess: 'lock' };
+const VIEWER_NOTES = {
+  limit: 'Time’s up · you can use it again when a parent adds time',
+  schedule: 'It’s not screen time right now',
+  noaccess: 'There’s no screen time today',
+};
 
 function latestScreenRequest() {
   return (snap?.requests || []).find((r) => r.kind === 'screen');
+}
+
+function applyAppearance() {
+  const look = snap?.appearance || {};
+  const dark = look.theme === 'dark' || (look.theme !== 'light' && darkQuery.matches);
+  document.documentElement.classList.toggle('dark', dark);
+  if (look.lockColor) document.documentElement.style.setProperty('--lock', look.lockColor);
 }
 
 function show(m) {
@@ -26,43 +39,61 @@ function show(m) {
   if (m === 'ask') setTimeout(() => $('ask-msg').focus(), 50);
 }
 
+function renderLeftOff() {
+  const visible = Boolean(leftOff && snap?.appearance?.showLeftOff !== false);
+  $('left-off').classList.toggle('hidden', !visible);
+  if (!visible) return;
+  const when = fmtClock(leftOff.at);
+  $('shot-img').src = leftOff.image;
+  $('viewer-img').src = leftOff.image;
+  $('shot-title').textContent = leftOff.app ? `${leftOff.app} · ${when}` : when;
+  $('shot-note').innerHTML = `${leftOff.app ? `${esc(leftOff.app)} is still open behind this screen.` : 'This is your screen from when time ran out.'}<br>Click the picture to see it full size.`;
+  $('viewer-when').textContent = `Where you left off · picture from ${when}`;
+  $('viewer-title').textContent = leftOff.app || 'Your screen';
+}
+
 function render() {
   if (!snap) return;
+  applyAppearance();
   const st = snap.status || {};
   const reason = st.reason || 'limit';
   $('title').textContent = TITLES[reason] || TITLES.limit;
-  $('badge-icon').style.setProperty('--icon', `url(../vendor/icons/${REASON_ICONS[reason] || 'hourglass'}.svg)`);
-  $('lead').textContent = [snap.reasonText, snap.nextText].filter(Boolean).join(' ');
-  if (snap.child) {
-    $('who').innerHTML = `<span class="avatar" style="--c:${esc(snap.child.color)}">${esc(snap.child.name.charAt(0).toUpperCase())}</span>${esc(snap.child.name)}`;
-  }
+  $('title').classList.toggle('long', (TITLES[reason] || '').length > 16);
+  $('who').textContent = snap.child ? `${snap.child.name}’s screen time` : 'Screen time';
+  $('lead').innerHTML = [snap.reasonText, snap.nextText].filter(Boolean).map(esc).join('<br>');
+  $('viewer-note').textContent = VIEWER_NOTES[reason] || VIEWER_NOTES.limit;
 
   $('time').textContent = snap.clock;
   $('date').textContent = new Date(snap.now).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  $('conn').innerHTML = snap.online ? '<span class="dot"></span> Connected' : '<span class="dot off"></span> Offline';
+  const deviceName = snap.device?.name ? `${esc(snap.device.name)} · ` : '';
+  $('conn').innerHTML = `${deviceName}${snap.online ? 'connected' : 'offline'}`;
 
   const req = latestScreenRequest();
   const pending = req && req.status === 'pending';
   const recentlyDenied = req && req.status === 'denied' && Date.now() - (req.resolvedAt || 0) < 20 * 60000;
 
-  $('ask-btn').innerHTML = `${ic('hand', 'md')} ${pending ? 'Change request' : 'Ask for more time'}`;
-  $('pin-btn').innerHTML = `${ic('key', 'md')} Parent PIN`;
+  $('ask-btn').textContent = pending ? 'Change request' : 'Ask for more time';
   $('ask-card').classList.toggle('hidden', mode !== 'ask');
   $('pin-card').classList.toggle('hidden', mode !== 'pin');
   $('actions').classList.toggle('hidden', mode !== 'idle');
 
-  const showWait = mode === 'idle' && (pending || recentlyDenied);
-  $('wait-card').classList.toggle('hidden', !showWait);
-  if (showWait) {
+  const showStatus = mode === 'idle' && (pending || recentlyDenied);
+  $('status').classList.toggle('hidden', !showStatus);
+  if (showStatus) {
     $('wait-spin').classList.toggle('hidden', !pending);
     if (pending) {
-      $('wait-title').textContent = 'Waiting for a parent…';
-      $('wait-sub').textContent = `You asked for ${minutesLabel(req.minutes)} at ${fmtClock(req.createdAt)}. This screen unlocks by itself if they say yes.`;
+      $('wait-title').textContent = `You asked for ${fmtDuration(req.minutes)} more at ${fmtClock(req.createdAt)}.`;
+      $('wait-sub').textContent = 'This screen unlocks by itself if a parent says yes.';
     } else {
-      $('wait-title').textContent = 'A parent said no this time';
+      $('wait-title').textContent = 'A parent said no this time.';
       $('wait-sub').textContent = `Your request from ${fmtClock(req.createdAt)} was declined.`;
     }
   }
+  renderLeftOff();
+}
+
+function openViewer(open) {
+  $('viewer').classList.toggle('hidden', !open);
 }
 
 $('ask-btn').addEventListener('click', () => show('ask'));
@@ -72,6 +103,8 @@ document.querySelectorAll('[data-cancel]').forEach((b) => b.addEventListener('cl
   $('pin-err').textContent = '';
   show('idle');
 }));
+$('shot').addEventListener('click', () => openViewer(true));
+$('viewer-back').addEventListener('click', () => openViewer(false));
 
 $('ask-send').addEventListener('click', async () => {
   if (sending) return;
@@ -104,16 +137,21 @@ $('signout').addEventListener('click', () => sundial.signOut());
 window.addEventListener('keydown', (e) => {
   if (e.altKey && e.key === 'F4') e.preventDefault();
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'q' && snap?.dev) sundial.devUnlock();
-  if (e.key === 'Escape' && mode !== 'idle') show('idle');
+  if (e.key === 'Escape') {
+    if (!$('viewer').classList.contains('hidden')) openViewer(false);
+    else if (mode !== 'idle') show('idle');
+  }
 });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
+darkQuery.addEventListener('change', render);
 
 sundial.on('state', (s) => {
   snap = s;
   render();
 });
-sundial.state().then((s) => {
+Promise.all([sundial.state(), primary ? sundial.leftOff() : null]).then(([s, picture]) => {
   snap = s;
+  leftOff = picture;
   render();
 });
 setInterval(() => {

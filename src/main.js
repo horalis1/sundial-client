@@ -24,6 +24,7 @@ const flagValue = (name) => {
 
 app.setAppUserModelId('com.sundial.client');
 app.setName('Sundial');
+if (hasFlag('--dev') && flagValue('--user-data')) app.setPath('userData', flagValue('--user-data'));
 
 let quitting = false;
 

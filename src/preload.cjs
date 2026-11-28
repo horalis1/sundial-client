@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld('sundial', {
   state: () => ipcRenderer.invoke('state'),
   request: (d) => ipcRenderer.invoke('request', d),
   pin: (d) => ipcRenderer.invoke('pin', d),
+  leftOff: () => ipcRenderer.invoke('leftoff'),
+  setAppearance: (d) => ipcRenderer.invoke('appearance', d),
   signOut: () => ipcRenderer.invoke('signout'),
   pair: (d) => ipcRenderer.invoke('pair', d),
   pairDefaults: () => ipcRenderer.invoke('pair:defaults'),

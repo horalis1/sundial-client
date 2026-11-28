@@ -435,7 +435,13 @@ export function snapshot() {
     requests: st.requests.slice(0, 6),
     topApps,
     hasPin: Boolean(st.pinHash),
+    appearance: st.appearance,
   };
+}
+
+export function foregroundName() {
+  if (!lastFg || OWN_KEYS.has(lastFg.key) || isSystemApp(lastFg.key)) return null;
+  return appName(lastFg.key);
 }
 
 export function trayState() {
