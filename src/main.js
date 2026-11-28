@@ -63,7 +63,13 @@ function pairFromCommandLine(state, code) {
   });
 }
 
+function startAtSignIn() {
+  if (!app.isPackaged) return;
+  app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args: ['--hidden'] });
+}
+
 async function startUp() {
+  startAtSignIn();
   const state = await loadState();
   const serverFlag = flagValue('--server');
   if (serverFlag) state.server = normalizeServer(serverFlag);
