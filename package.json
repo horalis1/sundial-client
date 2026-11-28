@@ -11,7 +11,7 @@
     "dev": "node scripts/prepare.js && electron . --dev",
     "start": "node scripts/prepare.js && electron .",
     "dist": "node scripts/prepare.js && electron-builder --win nsis",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.js\"",
     "dist:linux": "node scripts/prepare.js && electron-builder --linux --publish never"
   },
   "dependencies": {
