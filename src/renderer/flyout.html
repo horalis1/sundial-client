@@ -33,13 +33,46 @@
     label.lbl { font-size: 12px; color: var(--text-2); }
     #pin { letter-spacing: 6px; text-align: center; font-size: 16px; height: 36px; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
+    .btn.primary, .seg button.on { color: #fff; }
+    #theme-seg button { white-space: nowrap; font-size: 13px; padding: 0 6px; }
+    .tabs { display: flex; gap: 22px; padding: 0 16px; border-bottom: 1px solid var(--stroke); }
+    .tabs button { position: relative; background: none; border: 0; padding: 8px 0 10px; font: 14px var(--font); color: var(--text-2); }
+    .tabs button:hover { color: var(--text); }
+    .tabs button.on { color: var(--text); font-weight: 600; }
+    .tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 2px; background: var(--accent); }
+    .setting { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--stroke); }
+    .setting:last-child { border-bottom: 0; }
+    .setting h3 { font-size: 14px; }
+    .setting.inline { flex-direction: row; align-items: center; gap: 12px; }
+    .setting.inline .grow { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .swatches button { width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; background: var(--c); display: grid; place-items: center; color: #fff; outline-offset: 3px; }
+    .swatches button.on { outline: 2px solid var(--c); }
+    .swatches button .ic { width: 16px; height: 16px; }
+    .preview { position: relative; height: 102px; border-radius: 6px; padding: 14px 16px; color: #fff; overflow: hidden; background: var(--lock-bg); }
+    .preview span { display: block; font-size: 10px; opacity: .85; }
+    .preview b { display: block; font: 600 20px/1.2 var(--font-display); margin-top: 2px; }
+    .preview i { display: block; height: 3px; width: 110px; border-radius: 2px; background: rgba(255, 255, 255, .6); margin-top: 8px; }
+    .preview .btns { display: flex; gap: 6px; margin-top: 12px; }
+    .preview .btns em { width: 64px; height: 16px; border-radius: 2px; background: #fff; }
+    .preview .btns em + em { background: transparent; border: 1px solid rgba(255, 255, 255, .8); width: 50px; }
+    .preview.dark .btns em:first-child { background: var(--lock); }
+    .preview .pic { position: absolute; right: 14px; top: 20px; width: 86px; height: 56px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, .8);
+      background: linear-gradient(#8EC9F5 0 55%, #7AAF62 55% 75%, #3a3a2c 75%); }
+    .switch { position: relative; width: 40px; height: 20px; flex: none; }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; }
+    .switch span { position: absolute; inset: 0; border-radius: 10px; border: 1px solid var(--text-2); pointer-events: none; }
+    .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-2); transition: left .15s; }
+    .switch input:checked + span { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + span::after { left: 23px; background: #fff; }
   </style>
 </head>
 <body>
   <div class="view" id="v-main">
     <div class="head"><span class="avatar" id="avatar"></span>
-      <div class="grow"><h2 id="name">Screen time</h2><div class="muted small" id="device"></div></div></div>
-    <div class="content">
+      <div class="grow"><h2 id="name">Screen time</h2><div class="muted small" id="left-line"></div></div></div>
+    <nav class="tabs"><button data-tab="today" class="on">Today</button><button data-tab="settings">Settings</button></nav>
+    <div class="content" id="pane-today">
       <div class="hero">
         <div class="ring" id="ring"></div>
         <div class="muted small" id="hours"></div>
@@ -48,8 +81,27 @@
       <div class="section" id="req-box"></div>
       <div class="section" id="apps-box"><h3>Most used today</h3><div class="stack" id="apps"></div></div>
     </div>
+    <div class="content hidden" id="pane-settings">
+      <div class="setting">
+        <h3>Lock screen color</h3>
+        <p class="muted small">The color you see when your time is up.</p>
+        <div class="swatches" id="swatches"></div>
+        <div class="small" id="color-name"></div>
+        <div class="preview" id="preview"><span id="preview-who"></span><b>Time’s up.</b><i></i><div class="btns"><em></em><em></em></div><div class="pic"></div></div>
+        <div class="muted small">Preview</div>
+      </div>
+      <div class="setting">
+        <h3>Theme</h3>
+        <div class="seg" id="theme-seg"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="system">Match Windows</button></div>
+      </div>
+      <div class="setting inline">
+        <div class="grow"><h3>Show where I left off</h3>
+          <p class="muted small">A picture of your screen when time runs out. It stays on this PC. Parents can’t see it.</p></div>
+        <label class="switch"><input type="checkbox" id="left-off-toggle"><span></span></label>
+      </div>
+    </div>
     <div class="foot"><span class="grow" id="conn"></span>
-      <button class="btn subtle" id="parent-btn"><span class="ic" style="--icon:url(../vendor/icons/key.svg)"></span>Parent</button></div>
+      <button class="btn subtle" id="parent-btn">Parent options</button></div>
   </div>
 
   <div class="view hidden" id="v-ask">

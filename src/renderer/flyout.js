@@ -3,6 +3,13 @@ if (document.documentElement.classList.contains('acrylic-doc')) document.body.cl
 
 let snap = null;
 let view = 'main';
+let tab = 'today';
+const LOCK_COLORS = [
+  ['#D9480F', 'Sunset'], ['#2457C5', 'Dusk blue'], ['#0B7A75', 'Teal'], ['#C4314B', 'Crimson'],
+  ['#7B4FC9', 'Violet'], ['#2E7D32', 'Forest'], ['#4A4A4A', 'Graphite'],
+];
+const DEFAULT_LOCK_COLOR = '#D9480F';
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 let ask = { kind: 'screen', appKey: null, appName: null };
 const askAmount = segmented($('ask-amt'), 30);
 const pinAmount = segmented($('pin-amt'), 30);
@@ -17,13 +24,49 @@ function go(v) {
 }
 document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => go('main')));
 
+function leftLine(st) {
+  if (!st || !st.enabled) return 'No limits right now';
+  if (st.overridden) return `Unlocked by a parent until ${fmtClock(st.overrideUntil)}`;
+  if (st.locked) return 'Time’s up for now';
+  if (st.remainingSec == null) return 'No limit today';
+  return `${fmtDuration(st.remainingSec / 60)} left today`;
+}
+
+function applyLook() {
+  const color = snap.appearance?.lockColor || DEFAULT_LOCK_COLOR;
+  for (const name of ['--accent', '--accent-hover', '--accent-text', '--lock']) document.documentElement.style.setProperty(name, color);
+}
+
+function renderSettings() {
+  const look = snap.appearance || {};
+  const color = look.lockColor || DEFAULT_LOCK_COLOR;
+  $('swatches').innerHTML = LOCK_COLORS.map(([hex, name]) => `<button style="--c:${hex}" data-color="${hex}" title="${name}" class="${hex === color ? 'on' : ''}">${hex === color ? ic('check') : ''}</button>`).join('');
+  const name = (LOCK_COLORS.find(([hex]) => hex === color) || [color, color])[1];
+  $('color-name').innerHTML = `${esc(name)}${color === DEFAULT_LOCK_COLOR ? ' <span class="muted">(default)</span>' : ''}`;
+  const dark = look.theme === 'dark' || (look.theme !== 'light' && darkQuery.matches);
+  $('preview').classList.toggle('dark', dark);
+  $('preview').style.setProperty('--lock-bg', dark ? '#141414' : color);
+  $('preview-who').textContent = snap.child?.name ? `${snap.child.name}’s screen time` : 'Screen time';
+  $('theme-seg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === (look.theme || 'system')));
+  $('left-off-toggle').checked = look.showLeftOff !== false;
+}
+
+async function changeLook(changes) {
+  snap.appearance = await sundial.setAppearance(changes);
+  render();
+}
+
 function renderMain() {
   const st = snap.status;
-  const child = snap.child || { name: '', color: '#0f6cbd' };
-  $('avatar').style.setProperty('--c', child.color);
+  const child = snap.child || { name: '' };
+  $('avatar').style.setProperty('--c', 'var(--accent)');
   $('avatar').textContent = (child.name || '?').charAt(0).toUpperCase();
-  $('name').textContent = child.name ? `${child.name}'s screen time` : 'Screen time';
-  $('device').textContent = snap.device?.name || '';
+  $('name').textContent = child.name || 'Screen time';
+  $('left-line').textContent = leftLine(st);
+  document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  $('pane-today').classList.toggle('hidden', tab !== 'today');
+  $('pane-settings').classList.toggle('hidden', tab !== 'settings');
+  if (tab === 'settings') renderSettings();
 
   let label = '';
   let sub = '';
@@ -103,6 +146,7 @@ function renderAsk() {
 
 function render() {
   if (!snap) return;
+  applyLook();
   if (view === 'main') renderMain();
   if (view === 'ask') renderAsk();
 }
@@ -137,6 +181,20 @@ $('pin-relock').addEventListener('click', () => pinDo('relock'));
 $('pin-unpair').addEventListener('click', () => pinDo('unpair'));
 $('pin').addEventListener('keydown', (e) => e.key === 'Enter' && pinDo('unlock'));
 $('parent-btn').addEventListener('click', () => go('parent'));
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+  tab = b.dataset.tab;
+  render();
+}));
+$('swatches').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-color]');
+  if (b) changeLook({ lockColor: b.dataset.color });
+});
+$('theme-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) changeLook({ theme: b.dataset.v });
+});
+$('left-off-toggle').addEventListener('change', (e) => changeLook({ showLeftOff: e.target.checked }));
+darkQuery.addEventListener('change', () => render());
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {

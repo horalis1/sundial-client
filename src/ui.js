@@ -194,6 +194,7 @@ function setAppearance(changes = {}) {
   if (['light', 'dark', 'system'].includes(changes.theme)) next.theme = changes.theme;
   if (typeof changes.showLeftOff === 'boolean') next.showLeftOff = changes.showLeftOff;
   getState().appearance = next;
+  nativeTheme.themeSource = next.theme;
   saveState();
   update(engine.snapshot());
   return next;
@@ -329,6 +330,7 @@ export function update(snap) {
 }
 
 export function init() {
+  nativeTheme.themeSource = appearance().theme;
   tray = new Tray(trayImage('normal'));
   tray.setToolTip('Sundial');
   tray.on('click', toggleFlyout);
