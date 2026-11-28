@@ -1,7 +1,7 @@
 {
   "name": "sundial-client",
   "productName": "Sundial",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Sundial for Windows: enforces screen time and app limits on a child's PC.",
   "author": "Sundial",
