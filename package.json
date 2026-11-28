@@ -110,7 +110,20 @@
     },
     "pacman": {
       "afterInstall": "build/linux/after-install.sh",
-      "afterRemove": "build/linux/after-remove.sh"
+      "afterRemove": "build/linux/after-remove.sh",
+      "depends": [
+        "gtk3",
+        "nss",
+        "alsa-lib",
+        "libxss",
+        "libxtst",
+        "libx11",
+        "libnotify",
+        "libsecret",
+        "at-spi2-core",
+        "util-linux-libs",
+        "xdg-utils"
+      ]
     }
   }
 }

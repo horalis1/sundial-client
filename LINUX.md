@@ -60,8 +60,8 @@ Install the newer package the same way. The pairing is kept.
 ## Uninstalling
 
 ```sh
-sudo apt remove sundial          # Ubuntu-based
-sudo pacman -R sundial           # Arch-based
+sudo apt remove sundial-client     # Ubuntu-based
+sudo pacman -R sundial-client      # Arch-based
 ```
 
 This also removes the startup entry. Then remove the PC on the website under **Devices**.
