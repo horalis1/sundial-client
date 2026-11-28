@@ -1,0 +1,72 @@
+{
+  "name": "sundial-client",
+  "productName": "Sundial",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sundial for Windows: enforces screen time and app limits on a child's PC.",
+  "author": "Sundial",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "node scripts/prepare.js && electron . --dev",
+    "start": "node scripts/prepare.js && electron .",
+    "dist": "node scripts/prepare.js && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "koffi": "^3.3.8"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.sundial.client",
+    "productName": "Sundial",
+    "executableName": "Sundial",
+    "copyright": "Sundial",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/watchdog.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "build/install-task.ps1",
+        "to": "install-task.ps1"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/generated/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sundial",
+      "runAfterFinish": true,
+      "installerIcon": "build/generated/icon.ico",
+      "uninstallerIcon": "build/generated/icon.ico",
+      "include": "build/installer.nsh",
+      "artifactName": "Sundial-Setup-${version}.${ext}"
+    }
+  }
+}

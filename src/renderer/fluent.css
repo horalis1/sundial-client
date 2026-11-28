@@ -1,0 +1,107 @@
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --accent: #0f6cbd;
+  --accent-hover: #115ea3;
+  --accent-text: #0f6cbd;
+  --text: #1b1b1b;
+  --text-2: #5c5c5c;
+  --surface: #f9f9f9;
+  --surface-2: #ffffff;
+  --stroke: rgba(0, 0, 0, .08);
+  --control: rgba(255, 255, 255, .75);
+  --control-hover: rgba(249, 249, 249, .6);
+  --subtle-hover: rgba(0, 0, 0, .045);
+  --danger: #c42b1c;
+  --warning: #9d5d00;
+  --success: #0f7b0f;
+  --ring-track: rgba(0, 0, 0, .09);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #4cc2ff;
+    --accent-hover: #47b1e8;
+    --accent-text: #4cc2ff;
+    --text: #ffffff;
+    --text-2: #c5c5c5;
+    --surface: #202020;
+    --surface-2: #2c2c2c;
+    --stroke: rgba(255, 255, 255, .08);
+    --control: rgba(255, 255, 255, .06);
+    --control-hover: rgba(255, 255, 255, .085);
+    --subtle-hover: rgba(255, 255, 255, .06);
+    --danger: #ff99a4;
+    --warning: #fce100;
+    --success: #6ccb5f;
+    --ring-track: rgba(255, 255, 255, .12);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 14px/20px var(--font); color: var(--text); background: var(--surface);
+  -webkit-font-smoothing: antialiased; user-select: none; overflow: hidden;
+}
+body.acrylic { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--text-2); }
+.small { font-size: 12px; line-height: 16px; }
+.hidden { display: none !important; }
+
+.ic {
+  display: inline-block; flex: none; width: 16px; height: 16px; background: currentColor; vertical-align: middle;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.ic.md { width: 20px; height: 20px; }
+.ic.lg { width: 28px; height: 28px; }
+.ic.xl { width: 44px; height: 44px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 14px;
+  border-radius: 4px; border: 1px solid var(--stroke); background: var(--control); color: var(--text);
+  font: 14px var(--font); cursor: default; white-space: nowrap;
+}
+.btn:hover { background: var(--control-hover); }
+.btn:disabled { opacity: .5; }
+.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #000; } }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.subtle { background: transparent; border-color: transparent; }
+.btn.subtle:hover { background: var(--subtle-hover); }
+.btn.danger { color: var(--danger); }
+.btn.block { width: 100%; }
+.btn.icon { width: 32px; padding: 0; }
+
+input, textarea {
+  font: 14px var(--font); color: var(--text); background: var(--control); border: 1px solid var(--stroke);
+  border-bottom-color: rgba(127, 127, 127, .6); border-radius: 4px; padding: 6px 10px; width: 100%; user-select: text;
+}
+input:focus, textarea:focus { outline: none; border-bottom: 2px solid var(--accent); }
+textarea { resize: none; height: 56px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.seg button {
+  height: 32px; border-radius: 4px; border: 1px solid var(--stroke); background: var(--control); color: var(--text);
+  font: 14px var(--font);
+}
+.seg button:hover { background: var(--control-hover); }
+.seg button.on { background: var(--accent); color: #fff; border-color: transparent; }
+@media (prefers-color-scheme: dark) { .seg button.on { color: #000; } }
+
+.spinner {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(127, 127, 127, .3); border-top-color: var(--accent);
+  animation: spin .9s linear infinite; flex: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error { color: var(--danger); font-size: 12px; min-height: 16px; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(127, 127, 127, .45); border-radius: 3px; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; color: #fff; display: grid; place-items: center; flex: none;
+  font: 600 14px var(--font-display); background: var(--c, var(--accent));
+}

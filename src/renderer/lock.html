@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Sundial</title>
+  <link rel="stylesheet" href="fluent.css">
+  <style>
+    :root { color-scheme: dark; --accent: #4cc2ff; --text: #fff; --text-2: rgba(255,255,255,.72); --stroke: rgba(255,255,255,.12);
+      --control: rgba(255,255,255,.08); --control-hover: rgba(255,255,255,.12); --danger: #ff99a4; }
+    body {
+      color: #fff; overflow: hidden; cursor: default;
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(76, 150, 255, .35), transparent 60%),
+        radial-gradient(800px 700px at 90% 100%, rgba(255, 160, 70, .22), transparent 60%),
+        radial-gradient(600px 500px at 70% 20%, rgba(120, 90, 255, .18), transparent 60%),
+        linear-gradient(160deg, #0b1d3d 0%, #08132a 55%, #0d1a33 100%);
+    }
+    .brand { position: fixed; top: 28px; left: 32px; display: flex; align-items: center; gap: 10px; font: 600 15px var(--font-display); opacity: .9; }
+    .brand img { width: 28px; height: 28px; }
+    .center { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; }
+    .panel { width: min(520px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+    .badge {
+      width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.22), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .badge .ic { width: 48px; height: 48px; color: #ffd27a; }
+    h1 { font-size: 34px; line-height: 42px; }
+    .who { font-size: 13px; color: var(--text-2); letter-spacing: .2px; display: flex; align-items: center; gap: 8px; }
+    .who .avatar { width: 24px; height: 24px; font-size: 11px; }
+    .lead { color: var(--text-2); font-size: 16px; line-height: 24px; max-width: 460px; }
+    .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+    .btn { height: 40px; padding: 0 20px; font-size: 15px; border-radius: 6px; }
+    .btn.primary { background: #fff; color: #0b1d3d; }
+    .btn.primary:hover { background: rgba(255,255,255,.88); }
+    .card {
+      width: 100%; margin-top: 8px; padding: 20px; border-radius: 10px; text-align: left; display: flex; flex-direction: column; gap: 12px;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(20px);
+    }
+    .card h3 { font-size: 15px; }
+    .card .row { display: flex; gap: 8px; justify-content: flex-end; }
+    .seg button { height: 36px; }
+    .seg button.on { background: #fff; color: #0b1d3d; }
+    .status { display: flex; align-items: center; gap: 12px; }
+    .clock { position: fixed; left: 40px; bottom: 36px; }
+    .clock .time { font: 600 64px/1 var(--font-display); letter-spacing: -1px; }
+    .clock .date { font-size: 18px; color: var(--text-2); margin-top: 8px; }
+    .corner { position: fixed; right: 32px; bottom: 32px; display: flex; gap: 12px; align-items: center; color: var(--text-2); font-size: 12px; }
+    .corner .btn { height: 32px; font-size: 13px; padding: 0 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #6ccb5f; display: inline-block; }
+    .dot.off { background: #9a9a9a; }
+    input { height: 40px; font-size: 18px; letter-spacing: 6px; text-align: center; background: rgba(255,255,255,.08); color: #fff; }
+    textarea { background: rgba(255,255,255,.08); color: #fff; }
+    .secondary-only .actions, .secondary-only .card, .secondary-only .corner { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="brand"><img src="../vendor/icons/png/sundial-64.png" alt=""><span>Sundial</span></div>
+
+  <div class="center">
+    <div class="panel">
+      <div class="badge"><span class="ic" id="badge-icon" style="--icon:url(../vendor/icons/hourglass.svg)"></span></div>
+      <div class="who" id="who"></div>
+      <h1 id="title">Your screen time is up</h1>
+      <p class="lead" id="lead"></p>
+
+      <div class="actions" id="actions">
+        <button class="btn primary" id="ask-btn"></button>
+        <button class="btn" id="pin-btn"></button>
+      </div>
+
+      <div class="card hidden" id="ask-card">
+        <h3>How much more time do you need?</h3>
+        <div class="seg" id="ask-amt">
+          <button data-v="15">15 min</button><button data-v="30">30 min</button><button data-v="60">1 hr</button><button data-v="120">2 hr</button>
+        </div>
+        <textarea id="ask-msg" maxlength="200" placeholder="Add a note for your parent (optional)"></textarea>
+        <div class="error" id="ask-err"></div>
+        <div class="row"><button class="btn" data-cancel>Cancel</button><button class="btn primary" id="ask-send">Send request</button></div>
+      </div>
+
+      <div class="card hidden" id="wait-card">
+        <div class="status"><div class="spinner" id="wait-spin"></div><div><h3 id="wait-title">Waiting for a parent…</h3>
+          <p class="muted small" id="wait-sub"></p></div></div>
+      </div>
+
+      <div class="card hidden" id="pin-card">
+        <h3>Parent PIN</h3>
+        <input type="password" id="pin" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="••••••">
+        <div class="seg" id="pin-amt">
+          <button data-v="30">30 min</button><button data-v="60">1 hr</button><button data-v="120">2 hr</button><button data-v="today">Rest of today</button>
+        </div>
+        <div class="error" id="pin-err"></div>
+        <div class="row"><button class="btn" data-cancel>Cancel</button><button class="btn primary" id="pin-send">Unlock</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div>
+  <div class="corner">
+    <span id="conn"></span>
+    <button class="btn" id="signout"><span class="ic" style="--icon:url(../vendor/icons/signout.svg)"></span>Sign out</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="lock.js"></script>
+</body>
+</html>

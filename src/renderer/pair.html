@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Set up Sundial</title>
+  <link rel="stylesheet" href="fluent.css">
+  <style>
+    body { background: var(--surface); }
+    @media (prefers-color-scheme: light) { body { background: #f3f3f3; } }
+    .wrap { height: 100%; display: flex; flex-direction: column; padding: 32px 36px 28px; gap: 14px; }
+    .logo { width: 64px; height: 64px; }
+    h1 { font-size: 26px; line-height: 34px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-weight: 600; font-size: 13px; }
+    .field .hint { font-size: 12px; color: var(--text-2); }
+    input { height: 34px; }
+    #code { font: 600 24px "Cascadia Mono", Consolas, monospace; letter-spacing: 10px; text-align: center; height: 48px; }
+    .info { display: flex; gap: 10px; padding: 10px 12px; border-radius: 6px; background: rgba(15,108,189,.1); color: var(--text); font-size: 13px; align-items: flex-start; }
+    .grow { flex: 1; }
+    .done { align-items: center; text-align: center; justify-content: center; }
+    .check { width: 72px; height: 72px; border-radius: 50%; background: #0f7b0f; color: #fff; display: grid; place-items: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="form-view">
+    <img class="logo" src="../vendor/icons/png/sundial-128.png" alt="">
+    <div><h1>Set up Sundial</h1>
+      <p class="muted" style="margin-top:6px">Sundial helps your family balance screen time. A parent should do this part.</p></div>
+    <div class="info hidden" id="reason"><span class="ic md" style="--icon:url(../vendor/icons/info.svg)"></span><span id="reason-text"></span></div>
+    <div class="field"><label for="server">Server address</label>
+      <input id="server" type="text" placeholder="https://your-sundial.onrender.com" spellcheck="false">
+      <span class="hint">The address of your Sundial website.</span></div>
+    <div class="field"><label for="code">Pairing code</label>
+      <input id="code" type="text" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off">
+      <span class="hint">On the website, open your child's <b>Devices</b> tab and choose <b>Add a device</b>.</span></div>
+    <div class="field"><label for="name">Name for this PC</label><input id="name" type="text" maxlength="60"></div>
+    <div class="error" id="err"></div>
+    <div class="grow"></div>
+    <button class="btn primary block" id="pair" style="height:38px">Pair this PC</button>
+  </div>
+
+  <div class="wrap done hidden" id="done-view">
+    <div class="check"><span class="ic xl" style="--icon:url(../vendor/icons/check.svg)"></span></div>
+    <h1>All set</h1>
+    <p class="muted" id="done-text"></p>
+    <div class="grow"></div>
+    <button class="btn primary block" id="finish" style="height:38px">Finish</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="pair.js"></script>
+</body>
+</html>
