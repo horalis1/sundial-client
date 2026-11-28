@@ -11,6 +11,21 @@ import { call, normalizeServer } from './api.js';
 import { getState, saveState, resetPairing } from './store.js';
 
 export const DEV = process.argv.includes('--dev');
+
+export function parseDuration(text) {
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i.exec(String(text ?? '').trim());
+  if (!m || !(m[1] || m[2] || m[3])) return null;
+  return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+}
+
+function devFlag(name) {
+  const args = process.argv;
+  const withEquals = args.find((a) => a.startsWith(`${name}=`));
+  if (withEquals) return withEquals.slice(name.length + 1);
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : null;
+}
+
 const TICK_MS = DEV ? 2000 : 5000;
 const TIME_SCALE = DEV ? 10 : 1;
 const SYNC_MS = DEV ? 10000 : 60000;
@@ -20,10 +35,14 @@ const CLOCK_CHANGE_THRESHOLD_MS = 2 * 60000;
 const MAX_SECONDS_PER_TICK = 30;
 const OFFLINE_AFTER_MS = 5 * 60000;
 const APP_GRACE_MS = DEV ? 10000 : 60000;
+const COUNTDOWN_SEC = 10;
+const COUNTDOWN_TICK_MS = 1000;
 const OWN_KEYS = new Set([appKeyFromPath(process.execPath), 'sundial.exe', 'sundial']);
 
 let ui = null;
 let tickTimer = null;
+let countdownTimer = null;
+let devSecondsLeft = DEV ? parseDuration(devFlag('--time-left')) : null;
 let syncTimer = null;
 let syncing = false;
 let lastStatus = null;
@@ -225,14 +244,16 @@ async function tick() {
   lastFg = fg;
 
   const lockShowing = Boolean(lastStatus?.locked && ui.lockVisible());
+  const fgKey = fg && !OWN_KEYS.has(fg.key) && !isSystemApp(fg.key) ? fg.key : null;
+  const alwaysAllowed = Boolean(fgKey && st.rules?.apps?.[fgKey]?.mode === 'always');
   if (active && dtSec > 0 && !lockShowing) {
-    const key = fg && !OWN_KEYS.has(fg.key) && !isSystemApp(fg.key) ? fg.key : null;
-    const alwaysAllowed = key && st.rules?.apps?.[key]?.mode === 'always';
+    const key = fgKey;
     addUsage(date, alwaysAllowed ? 0 : dtSec, key, dtSec);
+    if (devSecondsLeft != null && !alwaysAllowed) devSecondsLeft = Math.max(0, devSecondsLeft - dtSec / TIME_SCALE);
     if (key && (!st.seenApps.includes(key) || !st.appNames?.[key]) && !newApps.has(key)) queueNewApp(fg).catch(() => {});
   }
 
-  const status = computeStatus({ rules: st.rules, usage: effectiveUsage(date), now, timeZone: tz(), overrideUntil: st.overrideUntil });
+  const status = applyDevTimeLeft(computeStatus({ rules: st.rules, usage: effectiveUsage(date), now, timeZone: tz(), overrideUntil: st.overrideUntil }));
   const wasLocked = lastStatus?.locked;
   lastStatus = status;
 
@@ -241,10 +262,33 @@ async function tick() {
     if (!wasLocked) scheduleSync(1000);
   } else ui.hideLock();
   handleWarnings(status, date);
+  handleCountdown(status, active && !alwaysAllowed);
   await enforceApps(status, fg).catch((err) => console.error('enforce failed:', err));
 
   ui.update(snapshot());
   saveState();
+}
+
+function applyDevTimeLeft(status) {
+  if (devSecondsLeft == null || !status.enabled || status.overridden) return status;
+  const remainingSec = devSecondsLeft * TIME_SCALE;
+  if (remainingSec > 0) return { ...status, locked: false, reason: null, remainingSec };
+  return { ...status, locked: true, reason: 'limit', remainingSec: 0 };
+}
+
+function runTick() {
+  tick().catch((err) => console.error('tick failed:', err));
+}
+
+function handleCountdown(status, timeIsRunning) {
+  clearTimeout(countdownTimer);
+  const secondsLeft = status.remainingSec == null ? null : status.remainingSec / TIME_SCALE;
+  const running = timeIsRunning && status.enabled && !status.locked && !status.overridden && secondsLeft != null;
+  ui.countdown(running && secondsLeft <= COUNTDOWN_SEC ? Date.now() + secondsLeft * 1000 : null);
+  if (!running) return;
+  const untilCountdownMs = (secondsLeft - COUNTDOWN_SEC) * 1000;
+  const nextMs = untilCountdownMs > 0 ? untilCountdownMs : Math.min(COUNTDOWN_TICK_MS, secondsLeft * 1000 + 50);
+  if (nextMs < TICK_MS) countdownTimer = setTimeout(runTick, Math.max(50, nextMs));
 }
 
 function scheduleSync(ms) {
@@ -470,13 +514,14 @@ export function start(uiImpl) {
   ui = uiImpl;
   stop();
   lastTick = null;
-  tickTimer = setInterval(() => tick().catch((err) => console.error('tick failed:', err)), TICK_MS);
-  tick().catch(() => {});
+  tickTimer = setInterval(runTick, TICK_MS);
+  runTick();
   scheduleSync(1500);
 }
 
 export function stop() {
   clearInterval(tickTimer);
+  clearTimeout(countdownTimer);
   clearTimeout(syncTimer);
   tickTimer = null;
 }
@@ -484,6 +529,12 @@ export function stop() {
 export function initPowerEvents() {
   powerMonitor.on('suspend', () => {
     sleeping = true;
+    clearTimeout(countdownTimer);
+    ui?.countdown(null);
+  });
+  powerMonitor.on('lock-screen', () => {
+    clearTimeout(countdownTimer);
+    ui?.countdown(null);
   });
   powerMonitor.on('resume', () => {
     sleeping = false;
