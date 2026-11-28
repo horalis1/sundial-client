@@ -16,7 +16,9 @@ Sundial notices clock changes and keeps using the correct time. Schedules follow
 Yes. A child's daily allowance is shared across all of their paired PCs.
 
 ### Does it record what my child does?
-It records which program is in front and for how long, to apply app limits and show usage on the website. It doesn't take screenshots, record keystrokes or read browsing history.
+It records which program is in front and for how long, to apply app limits and show usage on the website. It doesn't record keystrokes or read browsing history.
+
+The only picture it takes is the "where you left off" picture on the lock screen. It stays in memory on the PC, is never uploaded, and is deleted when the PC unlocks. Your child can turn it off in the tray window under **Settings**.
 
 ### Can it block websites?
 Not yet. It limits programs, such as a browser or a game, not individual websites.

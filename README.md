@@ -45,7 +45,13 @@ Each Windows account is paired separately. Install once per PC, then pair while 
 
 ## Using it
 
-**Tray icon.** Blue normally, amber with 15 minutes or less left, red when locked, grey when offline. Click it to see time left, today's allowed hours, the most-used apps, and the status of any request.
+**Tray icon.** Blue normally, amber with 15 minutes or less left, red when locked, grey when offline. Click it to open the tray window:
+- **Today** shows time left, today's allowed hours, the most-used apps, and the status of any request.
+- **Settings** lets the child pick their lock screen color (Sunset by default), a light or dark theme or Match Windows, and whether to show where they left off.
+
+**Lock screen.** When time is up, or outside allowed hours, every screen is covered with the child's lock color (or dark grey in the dark theme). It shows why the PC is locked, when screen time comes back, and the buttons to ask for more time or enter the parent PIN. While a request is waiting, it says so and unlocks by itself if the parent approves.
+
+**Where you left off.** Just before the lock appears, Sundial takes one picture of the main screen and shows it on the lock screen. Clicking it shows it full size. The picture is only for viewing: the apps behind it can't be used. It is kept in memory only, is never saved to disk or sent anywhere, and is thrown away when the PC unlocks. Parents can't see it. The child can turn it off in the tray window under **Settings**.
 
 **Asking for more time.** From the tray window, or from the lock screen: choose 15 min, 30 min, 1 hr or 2 hr and add an optional note. The parent sees it on the website. If they approve it, the PC unlocks on its own.
 
@@ -95,6 +101,7 @@ Run a Sundial server locally first (see the server repository). The `--dev` mode
 | `--reset` | Forget the pairing on this Windows account. |
 | `--dev` | Faster time, and Ctrl+Shift+Q dismisses the lock for 2 minutes. |
 | `--windowed-lock` | (with `--dev`) Show the lock screen in a normal window. |
+| `--user-data=<folder>` | (with `--dev`) Keep settings and pairing in this folder, so testing doesn't touch an installed copy. |
 | `--watchdog` | Run the restart watchdog in development (it's always on in the installed app). |
 
 Use the `--name=value` form. Electron can exit early when a bare URL is followed by other arguments.
