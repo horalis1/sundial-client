@@ -4,7 +4,9 @@ import {
   isSystemApp, appKeyFromPath,
 } from './vendor/rules.js';
 import { verifyPin } from './vendor/pin.js';
-import { foregroundApp, runningProcesses, killPids, friendlyName } from './tracker.js';
+import {
+  foregroundApp, runningProcesses, killPids, friendlyName, sessionType,
+} from './tracker.js';
 import { call, normalizeServer } from './api.js';
 import { getState, saveState, resetPairing } from './store.js';
 
@@ -18,7 +20,7 @@ const CLOCK_CHANGE_THRESHOLD_MS = 2 * 60000;
 const MAX_SECONDS_PER_TICK = 30;
 const OFFLINE_AFTER_MS = 5 * 60000;
 const APP_GRACE_MS = DEV ? 10000 : 60000;
-const OWN_KEYS = new Set([appKeyFromPath(process.execPath), 'sundial.exe']);
+const OWN_KEYS = new Set([appKeyFromPath(process.execPath), 'sundial.exe', 'sundial']);
 
 let ui = null;
 let tickTimer = null;
@@ -289,6 +291,8 @@ export async function sync() {
           now: Date.now(),
           tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
           version: app.getVersion(),
+          platform: process.platform,
+          session: sessionType(),
           usageDelta: sent,
           newApps: appsToSend,
           status: lastStatus ? { locked: lastStatus.locked, reason: lastStatus.reason } : null,

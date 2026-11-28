@@ -1,6 +1,6 @@
 import { app } from 'electron';
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,13 +25,17 @@ const flagValue = (name) => {
 app.setAppUserModelId('com.sundial.client');
 app.setName('Sundial');
 if (hasFlag('--dev') && flagValue('--user-data')) app.setPath('userData', flagValue('--user-data'));
+if (process.platform === 'linux' && process.env.DISPLAY) app.commandLine.appendSwitch('ozone-platform', 'x11');
+
+const LINUX_SYSTEM_AUTOSTART = '/etc/xdg/autostart/sundial.desktop';
+const launcherPath = () => process.env.APPIMAGE || process.execPath;
 
 let quitting = false;
 
 function startWatchdog() {
   if (!app.isPackaged && !hasFlag('--watchdog')) return;
   const relaunch = app.isPackaged
-    ? { exe: process.execPath, args: ['--hidden'] }
+    ? { exe: launcherPath(), args: ['--hidden'] }
     : { exe: process.execPath, args: [app.getAppPath(), ...argv.filter((a) => a !== app.getAppPath() && a !== '.')] };
   const script = join(here, 'watchdog.cjs').replace('app.asar', 'app.asar.unpacked');
   const watchdog = spawn(process.execPath, [script, String(process.pid), JSON.stringify(relaunch), process.cwd()], {
@@ -66,7 +70,21 @@ function pairFromCommandLine(state, code) {
 
 function startAtSignIn() {
   if (!app.isPackaged) return;
+  if (process.platform === 'linux') return writeAutostartEntry();
   app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args: ['--hidden'] });
+}
+
+function writeAutostartEntry() {
+  if (existsSync(LINUX_SYSTEM_AUTOSTART)) return;
+  const dir = join(process.env.XDG_CONFIG_HOME || join(os.homedir(), '.config'), 'autostart');
+  const entry = ['[Desktop Entry]', 'Type=Application', 'Name=Sundial', `Exec="${launcherPath()}" --hidden`,
+    'NoDisplay=true', 'X-GNOME-Autostart-enabled=true', ''].join('\n');
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'sundial.desktop'), entry);
+  } catch (err) {
+    console.error('Could not add Sundial to startup:', err.message);
+  }
 }
 
 async function startUp() {

@@ -268,12 +268,15 @@ function ensureFlyout() {
 export function openFlyout(preset = null) {
   if (lockWanted) return;
   const win = ensureFlyout();
-  const wa = screen.getPrimaryDisplay().workArea;
+  const display = screen.getPrimaryDisplay();
+  const wa = display.workArea;
   const tb = tray?.getBounds();
   const [w, h] = win.getSize();
   let x = wa.x + wa.width - w - 12;
   if (tb && tb.width) x = Math.min(Math.max(wa.x + 12, Math.round(tb.x + tb.width / 2 - w / 2)), wa.x + wa.width - w - 12);
-  win.setBounds({ x, y: wa.y + wa.height - h - 12, width: w, height: h });
+  const panelOnTop = wa.y > display.bounds.y && wa.y + wa.height >= display.bounds.y + display.bounds.height;
+  const y = panelOnTop ? wa.y + 12 : wa.y + wa.height - h - 12;
+  win.setBounds({ x, y, width: w, height: h });
   const show = () => {
     win.webContents.send('state', engine.snapshot());
     win.webContents.send('flyout:ask', preset);
@@ -314,7 +317,15 @@ export function showPair(reason = '') {
   });
 }
 
+function trayMenu() {
+  return Menu.buildFromTemplate([
+    { label: 'Open Sundial', click: () => (getState().token ? openFlyout() : showPair()) },
+    { label: 'Ask for more time', enabled: Boolean(getState().token), click: () => openFlyout({ kind: 'screen' }) },
+  ]);
+}
+
 export function update(snap) {
+  if (tray && process.platform === 'linux' && lastSnap?.paired !== snap.paired) tray.setContextMenu(trayMenu());
   lastSnap = snap;
   for (const w of [...lockWins, flyoutWin]) {
     if (w && !w.isDestroyed() && !w.webContents.isLoading()) w.webContents.send('state', snap);
@@ -334,13 +345,8 @@ export function init() {
   tray = new Tray(trayImage('normal'));
   tray.setToolTip('Sundial');
   tray.on('click', toggleFlyout);
-  tray.on('right-click', () => {
-    const menu = Menu.buildFromTemplate([
-      { label: 'Open Sundial', click: () => (getState().token ? openFlyout() : showPair()) },
-      { label: 'Ask for more time', enabled: Boolean(getState().token), click: () => openFlyout({ kind: 'screen' }) },
-    ]);
-    tray.popUpContextMenu(menu);
-  });
+  if (process.platform === 'linux') tray.setContextMenu(trayMenu());
+  else tray.on('right-click', () => tray.popUpContextMenu(trayMenu()));
 
   ipcMain.handle('state', () => engine.snapshot());
   ipcMain.handle('request', (e, d) => engine.sendRequest(d || {}));
@@ -348,7 +354,8 @@ export function init() {
   ipcMain.handle('leftoff', () => leftOff);
   ipcMain.handle('appearance', (e, d) => setAppearance(d || {}));
   ipcMain.handle('signout', () => {
-    execFile('shutdown.exe', ['/l'], { windowsHide: true });
+    if (process.platform === 'linux') execFile('loginctl', ['terminate-session', process.env.XDG_SESSION_ID || 'self']);
+    else execFile('shutdown.exe', ['/l'], { windowsHide: true });
     return true;
   });
   ipcMain.handle('pair:defaults', () => ({ server: getState().server || '', name: os.hostname(), reason: pairReason }));

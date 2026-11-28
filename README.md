@@ -1,6 +1,6 @@
-# Sundial for Windows
+# Sundial for Windows and Linux
 
-Sundial runs on a child's Windows PC and enforces the screen time and app limits a parent sets on the Sundial website. The website and server live in the [sundial-server](https://github.com/horalis1/sundial-server) repository.
+Sundial runs on a child's Windows or Linux PC and enforces the screen time and app limits a parent sets on the Sundial website. The website and server live in the [sundial-server](https://github.com/horalis1/sundial-server) repository.
 
 - **Daily screen time and allowed hours**, shared across all of a child's PCs.
 - **Warnings** at 15, 5 and 1 minute left.
@@ -18,12 +18,13 @@ Sundial runs on a child's Windows PC and enforces the screen time and app limits
 - [Uninstalling](#uninstalling)
 - [Where things are stored](#where-things-are-stored)
 - [Developing](#developing)
+- [Linux: install, X11 and Wayland](LINUX.md)
 - [Building the installer and publishing a release](BUILDING.md)
 - [FAQ](FAQ.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
 ## Requirements
 
-- Windows 10 or 11, 64-bit.
+- Windows 10 or 11, 64-bit, or a 64-bit Ubuntu-based or Arch-based Linux. Linux installs are covered in [LINUX.md](LINUX.md); the rest of this page describes Windows.
 - A running Sundial server, and a parent account on it.
 - An administrator password for the PC, to install.
 

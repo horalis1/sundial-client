@@ -23,8 +23,11 @@ The only picture it takes is the "where you left off" picture on the lock screen
 ### Can it block websites?
 Not yet. It limits programs, such as a browser or a game, not individual websites.
 
+### Does it work on Linux?
+Yes, on Ubuntu-based and Arch-based distributions with any desktop. Time limits for single apps need an X11 session; everything else also works on Wayland. See [LINUX.md](LINUX.md).
+
 ### Does it work on Mac, ChromeOS or phones?
-No, only Windows 10 and 11. Parents can use the website on any device, including phones.
+No, only Windows 10 and 11 and Linux. Parents can use the website on any device, including phones.
 
 ### What does "Always allowed" do for an app?
 The app is never closed, and time spent in it doesn't count toward daily screen time. It's useful for schoolwork or music apps. The lock screen still covers the screen when time is up.

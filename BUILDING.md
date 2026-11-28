@@ -38,7 +38,18 @@ The setup window can still change it. Clear the variable afterwards with `Remove
 
 The version comes from `"version"` in `package.json`. It appears in the installer's file name and on the website's **Devices** page. Raise it for every release (for example `0.1.0` → `0.1.1` for fixes, `0.2.0` for new features). Installing a newer version over an older one upgrades it in place and keeps the pairing.
 
+## Linux packages
+
+The Linux AppImage, `.deb` and `.pacman` packages are built on GitHub Actions by [.github/workflows/linux.yml](.github/workflows/linux.yml), on an Ubuntu machine.
+
+- **On every push to `main`** it runs the tests, including a real check of window tracking on a virtual X11 desktop.
+- **To build the packages**, open **Actions → Linux → Run workflow**. Enter a release tag such as `v0.3.0` to attach the files to that release, or leave it empty to download them from the run's *Artifacts* instead. You can also enter a server address to build in.
+
+To build them yourself on an Ubuntu machine: `sudo apt install libarchive-tools rpm`, then `npm ci` and `npm run dist:linux`. The files appear in `dist/`.
+
 ## Publish a release on GitHub
+
+The workspace's `release-client.ps1` does all of this, including the Linux build: `.\release-client.ps1 -Version 0.3.0`. The manual steps are:
 
 1. **Raise the version** in `package.json`, commit and push.
 2. **Build** with `npm run dist` (see above).
@@ -48,6 +59,7 @@ The version comes from `"version"` in `package.json`. It appears in the installe
 6. **Notes:** a short list of what changed. Mention that Windows may show a SmartScreen warning (*More info → Run anyway*) until the installer is signed.
 7. **Attach** `dist\Sundial-Setup-<version>.exe` by dragging it into the *Attach binaries* box. Wait for the upload to finish; it's about 120 MB.
 8. Click **Publish release**.
+9. To add the Linux packages, open **Actions → Linux → Run workflow** and enter the tag.
 
 The download link for the latest version is always `https://github.com/horalis1/sundial-client/releases/latest`.
 

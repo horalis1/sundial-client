@@ -3,14 +3,16 @@
   "productName": "Sundial",
   "version": "0.2.0",
   "private": true,
-  "description": "Sundial for Windows: enforces screen time and app limits on a child's PC.",
+  "description": "Sundial for Windows and Linux: enforces screen time and app limits on a child's computer.",
   "author": "Sundial",
   "type": "module",
   "main": "src/main.js",
   "scripts": {
     "dev": "node scripts/prepare.js && electron . --dev",
     "start": "node scripts/prepare.js && electron .",
-    "dist": "node scripts/prepare.js && electron-builder --win nsis"
+    "dist": "node scripts/prepare.js && electron-builder --win nsis",
+    "test": "node --test test/",
+    "dist:linux": "node scripts/prepare.js && electron-builder --linux --publish never"
   },
   "dependencies": {
     "koffi": "^3.3.8"
@@ -36,12 +38,6 @@
     "asarUnpack": [
       "src/watchdog.cjs"
     ],
-    "extraResources": [
-      {
-        "from": "build/install-task.ps1",
-        "to": "install-task.ps1"
-      }
-    ],
     "win": {
       "target": [
         {
@@ -52,7 +48,13 @@
         }
       ],
       "icon": "build/generated/icon.ico",
-      "requestedExecutionLevel": "asInvoker"
+      "requestedExecutionLevel": "asInvoker",
+      "extraResources": [
+        {
+          "from": "build/install-task.ps1",
+          "to": "install-task.ps1"
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -67,6 +69,48 @@
       "uninstallerIcon": "build/generated/icon.ico",
       "include": "build/installer.nsh",
       "artifactName": "Sundial-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "pacman",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "sundial",
+      "icon": "build/generated/icon.png",
+      "category": "Utility",
+      "synopsis": "Screen time limits for kids",
+      "description": "Sundial enforces screen time and app limits on a child's computer.",
+      "maintainer": "Sundial <sundial@users.noreply.github.com>",
+      "artifactName": "Sundial-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Sundial"
+        }
+      }
+    },
+    "deb": {
+      "afterInstall": "build/linux/after-install.sh",
+      "afterRemove": "build/linux/after-remove.sh"
+    },
+    "pacman": {
+      "afterInstall": "build/linux/after-install.sh",
+      "afterRemove": "build/linux/after-remove.sh"
     }
   }
 }
