@@ -10,7 +10,7 @@ test('finds the focused X11 window, lists it, and closes it', { skip: !onLinuxDe
   const tracker = await import('../src/tracker.js');
   assert.equal(tracker.sessionType(), 'x11');
 
-  const term = spawn('xterm', ['-title', 'sundial-test-window'], { stdio: 'ignore' });
+  const term = spawn('xterm', ['-title', 'sundial-test-window', '-e', 'sleep', '60'], { stdio: 'ignore' });
   const exited = once(term, 'exit');
   try {
     let fg = null;
@@ -40,9 +40,10 @@ test('a window that disappears does not crash the tracker', { skip: !onLinuxDesk
   const tracker = await import('../src/tracker.js');
   for (let i = 0; i < 20; i++) {
     const term = spawn('xterm', ['-e', 'true'], { stdio: 'ignore' });
+    const exited = once(term, 'exit');
     await wait(50 + i * 10);
     tracker.foregroundApp();
-    await once(term, 'exit');
+    await exited;
     tracker.foregroundApp();
   }
 });
