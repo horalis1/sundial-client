@@ -14,7 +14,7 @@ test('finds the focused X11 window, lists it, and closes it', { skip: !onLinuxDe
   const exited = once(term, 'exit');
   try {
     let fg = null;
-    for (let i = 0; i < 60 && fg?.pid !== term.pid; i++) {
+    for (let i = 0; i < 60 && (fg?.pid !== term.pid || fg.title !== 'sundial-test-window'); i++) {
       await wait(250);
       fg = tracker.foregroundApp();
     }

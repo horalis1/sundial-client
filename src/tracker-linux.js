@@ -5,6 +5,8 @@ import { desktopName } from './desktop-entries.js';
 
 const XA_WINDOW = 33;
 const XA_CARDINAL = 6;
+const XA_STRING = 31;
+const XA_WM_NAME = 39;
 const KILL_GRACE_MS = 1500;
 
 let x11 = null;
@@ -73,10 +75,14 @@ function readNumber(window, atom, type) {
   return readProperty(window, atom, type, 1, (ptr, count, format) => (format === 32 ? Number(koffi.decode(ptr, 'unsigned long')) : null));
 }
 
+function readText(window, atom, type, encoding) {
+  return readProperty(window, atom, type, 256, (ptr, count, format) => (
+    format === 8 ? Buffer.from(koffi.decode(ptr, koffi.array('uint8_t', count, 'Typed'))).toString(encoding) : null
+  ));
+}
+
 function readTitle(window) {
-  return readProperty(window, x11.atoms.name, x11.atoms.utf8, 256, (ptr, count, format) => (
-    format === 8 ? Buffer.from(koffi.decode(ptr, koffi.array('uint8_t', count, 'Typed'))).toString('utf8') : null
-  )) || '';
+  return readText(window, x11.atoms.name, x11.atoms.utf8, 'utf8') || readText(window, XA_WM_NAME, XA_STRING, 'latin1') || '';
 }
 
 function processPath(pid) {
