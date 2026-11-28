@@ -70,6 +70,7 @@ Sign in with an administrator account and go to **Settings → Apps → Installe
 |---|---|
 | The app | `C:\Program Files\Sundial` |
 | Startup task | Task Scheduler → `Sundial` (runs at every sign-in and every 5 minutes) |
+| Backup startup entry | Settings → Apps → Startup → `Sundial` (added by the app itself, so it also restarts at sign-in when it wasn't installed with the installer) |
 | Pairing, rules and today's usage (encrypted) | `%APPDATA%\Sundial\state.bin` |
 | Log file | `%APPDATA%\Sundial\sundial.log` |
 

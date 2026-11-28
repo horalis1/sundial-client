@@ -56,7 +56,10 @@ The PC checks for answers every few seconds while a request is waiting, but it h
 ## Starting and stopping
 
 **Sundial doesn't start after signing in.**
-Open **Task Scheduler** and check that a task named `Sundial` exists and is enabled. If it's missing, reinstall Sundial.
+Signing out always closes Sundial, like every other app; it should start again within a few seconds of signing back in.
+- Make sure it was installed with `Sundial-Setup-<version>.exe`. Running `Sundial.exe` straight from a build folder doesn't create the startup task.
+- Open **Task Scheduler** and check that a task named `Sundial` exists and is enabled. If it's missing, reinstall Sundial.
+- Check **Settings → Apps → Startup** and make sure **Sundial** is turned on.
 
 **I need to stop Sundial temporarily.**
 Use the parent PIN to turn limits off for up to the rest of the day. To remove it completely, uninstall it from an administrator account.
