@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('sundial', {
   state: () => ipcRenderer.invoke('state'),
   request: (d) => ipcRenderer.invoke('request', d),
   pin: (d) => ipcRenderer.invoke('pin', d),
+  redeemCode: (code) => ipcRenderer.invoke('code', code),
   leftOff: () => ipcRenderer.invoke('leftoff'),
   setAppearance: (d) => ipcRenderer.invoke('appearance', d),
   signOut: () => ipcRenderer.invoke('signout'),

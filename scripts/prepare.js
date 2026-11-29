@@ -13,7 +13,7 @@ const pngDir = join(iconsDir, 'png');
 const buildDir = join(clientDir, 'build', 'generated');
 for (const dir of [vendorDir, iconsDir, pngDir, buildDir]) mkdirSync(dir, { recursive: true });
 
-for (const file of ['rules.js', 'pin.js']) copyFileSync(join(sharedDir, file), join(vendorDir, file));
+for (const file of ['rules.js', 'pin.js', 'unlock-code.js']) copyFileSync(join(sharedDir, file), join(vendorDir, file));
 
 writeFileSync(join(vendorDir, 'config.json'), JSON.stringify({ server: process.env.SUNDIAL_SERVER || '' }, null, 2));
 

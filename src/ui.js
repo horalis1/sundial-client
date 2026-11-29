@@ -401,6 +401,7 @@ export function init() {
   ipcMain.handle('state', () => engine.snapshot());
   ipcMain.handle('request', (e, d) => engine.sendRequest(d || {}));
   ipcMain.handle('pin', (e, d) => engine.pinAction(d || {}));
+  ipcMain.handle('code', (e, code) => engine.redeemCode(code));
   ipcMain.handle('leftoff', () => leftOff);
   ipcMain.handle('appearance', (e, d) => setAppearance(d || {}));
   ipcMain.handle('signout', () => {

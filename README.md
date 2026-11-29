@@ -56,6 +56,8 @@ Each Windows account is paired separately. Install once per PC, then pair while 
 
 **Asking for more time.** From the tray window, or from the lock screen: choose 15 min, 30 min, 1 hr or 2 hr and add an optional note. The parent sees it on the website. If they approve it, the PC unlocks on its own.
 
+**Unlock codes.** A parent can make a one-time code on the website (child's page → **Unlock code**) and read it out. On the lock screen, **I have a code** takes the 8-digit code and unlocks for the amount the parent picked. A code works once, until midnight, on any of the child's PCs, even offline. After 5 wrong codes the PC waits 5 minutes, then twice as long each time, up to an hour.
+
 **Parent PIN.** Set the PIN on the website under **Settings**; PCs receive it on their next sync. On the PC, click the tray icon and choose **Parent**, or **Parent PIN** on the lock screen, to:
 - turn limits off for 30 minutes, 1 hour or the rest of the day,
 - turn limits back on,

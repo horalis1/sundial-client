@@ -4,6 +4,7 @@ import {
   isSystemApp, appKeyFromPath,
 } from './vendor/rules.js';
 import { verifyPin } from './vendor/pin.js';
+import { findUnlockCode } from './vendor/unlock-code.js';
 import {
   foregroundApp, runningProcesses, killPids, friendlyName, sessionType,
 } from './tracker.js';
@@ -36,6 +37,10 @@ const MAX_SECONDS_PER_TICK = 30;
 const OFFLINE_AFTER_MS = 5 * 60000;
 const APP_GRACE_MS = DEV ? 10000 : 60000;
 const COUNTDOWN_SEC = 10;
+const CODE_TRIES_BEFORE_LOCKOUT = 5;
+const CODE_LOCKOUT_MS = 5 * 60000;
+const MAX_CODE_LOCKOUT_MS = 60 * 60000;
+const USED_CODES_KEPT = 200;
 const COUNTDOWN_TICK_MS = 1000;
 const OWN_KEYS = new Set([appKeyFromPath(process.execPath), 'sundial.exe', 'sundial']);
 
@@ -341,6 +346,7 @@ export async function sync() {
           newApps: appsToSend,
           status: lastStatus ? { locked: lastStatus.locked, reason: lastStatus.reason } : null,
           flags: { clockJump: st.clockChangedSinceSync },
+          codeUses: st.codeUses,
         },
       });
       const cur = st.unsentUsage[date];
@@ -361,6 +367,10 @@ export async function sync() {
     st.device = resp.device;
     st.rules = resp.rules;
     st.pinHash = resp.pinHash;
+    if (resp.unlockSecret) st.unlockSecret = resp.unlockSecret;
+    const serverUsed = new Set(resp.usedCodes || []);
+    st.codeUses = st.codeUses.filter((u) => !serverUsed.has(`${u.date}:${u.seq}`));
+    st.usedCodes = [...new Set([...st.usedCodes, ...serverUsed])].slice(-USED_CODES_KEPT);
     st.seenApps = resp.seenApps || [];
     handleRequestUpdates(st.requests, resp.requests || []);
     st.requests = resp.requests || [];
@@ -396,6 +406,40 @@ export async function sendRequest({ kind, appKey, minutes, message }) {
   } catch (err) {
     return { ok: false, error: err.message };
   }
+}
+
+function codeFailed(st, message) {
+  st.codeFails.count += 1;
+  if (st.codeFails.count >= CODE_TRIES_BEFORE_LOCKOUT) {
+    const wait = Math.min(MAX_CODE_LOCKOUT_MS, CODE_LOCKOUT_MS * 2 ** st.codeFails.lockouts);
+    st.codeFails = { count: 0, lockouts: st.codeFails.lockouts + 1, until: Date.now() + wait };
+  }
+  saveState({ now: true });
+  return { ok: false, error: message };
+}
+
+export function redeemCode(text) {
+  const st = s();
+  if (st.codeFails.until > Date.now()) {
+    return { ok: false, error: `Too many wrong codes. Try again in ${Math.ceil((st.codeFails.until - Date.now()) / 60000)} min.` };
+  }
+  if (!st.unlockSecret) {
+    return { ok: false, error: "This PC can't check codes yet. Connect it to the internet once, then try again." };
+  }
+  const date = localParts(trustedNow(), tz()).date;
+  const match = findUnlockCode(st.unlockSecret, date, text);
+  if (!match) return codeFailed(st, "That code doesn't work. Check the numbers, and make sure it's from today.");
+  const key = `${date}:${match.seq}`;
+  if (st.usedCodes.includes(key)) return codeFailed(st, 'That code was already used.');
+
+  st.codeFails = { count: 0, lockouts: 0, until: 0 };
+  st.usedCodes = [...st.usedCodes, key].slice(-USED_CODES_KEPT);
+  st.codeUses = [...st.codeUses, { date, seq: match.seq, at: Date.now() }];
+  st.overrideUntil = Math.max(trustedNow().getTime(), st.overrideUntil || 0) + match.minutes * 60000;
+  saveState({ now: true });
+  runTick();
+  scheduleSync(500);
+  return { ok: true, minutes: match.minutes };
 }
 
 export function pinAction({ pin, action, minutes }) {

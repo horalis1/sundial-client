@@ -21,6 +21,10 @@ const DEFAULTS = {
   clockChangedSinceSync: false,
   warningsShown: { date: null, keys: [] },
   pinFails: { count: 0, until: 0 },
+  unlockSecret: null,
+  usedCodes: [],
+  codeUses: [],
+  codeFails: { count: 0, lockouts: 0, until: 0 },
   appearance: { lockColor: '#D9480F', theme: 'system', showLeftOff: true },
 };
 

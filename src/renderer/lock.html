@@ -42,7 +42,7 @@
     .chips button.on { background: #fff; border-color: #fff; color: #1b1b1b; font-weight: 600; }
     input, textarea { background: rgba(0, 0, 0, .18); color: #fff; border: 1px solid var(--panel-line); }
     input::placeholder, textarea::placeholder { color: var(--text-3); }
-    input#pin { height: 44px; font-size: 20px; letter-spacing: 8px; text-align: center; }
+    input#pin, input#code { height: 44px; font-size: 20px; letter-spacing: 8px; text-align: center; }
     .error { color: var(--danger); min-height: 18px; font-size: 13px; }
     .left-off { width: min(420px, 32vw); }
     .shot { position: relative; display: block; width: 100%; padding: 0; font: inherit; border: 2px solid rgba(255, 255, 255, .85); border-radius: 8px; overflow: hidden; cursor: zoom-in; background: #000;
@@ -88,6 +88,7 @@
       <div class="actions" id="actions">
         <button class="btn primary" id="ask-btn">Ask for more time</button>
         <button class="btn" id="pin-btn">Parent PIN</button>
+        <button class="btn" id="code-btn">I have a code</button>
       </div>
 
       <div class="status hidden" id="status">
@@ -103,6 +104,13 @@
         <textarea id="ask-msg" maxlength="200" placeholder="Add a note for your parent (optional)"></textarea>
         <div class="error" id="ask-err"></div>
         <div class="row"><button class="btn small" data-cancel>Cancel</button><button class="btn small primary" id="ask-send" style="min-width:0">Send request</button></div>
+      </div>
+
+      <div class="panel hidden" id="code-card">
+        <h3>Enter the code from your parent</h3>
+        <input type="text" id="code" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="1234 5678">
+        <div class="error" id="code-err"></div>
+        <div class="row"><button class="btn small" data-cancel>Cancel</button><button class="btn small primary" id="code-send" style="min-width:0">Unlock</button></div>
       </div>
 
       <div class="panel hidden" id="pin-card">

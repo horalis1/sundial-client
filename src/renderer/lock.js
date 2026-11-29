@@ -37,6 +37,7 @@ function show(m) {
   render();
   if (m === 'pin') setTimeout(() => $('pin').focus(), 50);
   if (m === 'ask') setTimeout(() => $('ask-msg').focus(), 50);
+  if (m === 'code') setTimeout(() => $('code').focus(), 50);
 }
 
 function renderLeftOff() {
@@ -75,6 +76,7 @@ function render() {
   $('ask-btn').textContent = pending ? 'Change request' : 'Ask for more time';
   $('ask-card').classList.toggle('hidden', mode !== 'ask');
   $('pin-card').classList.toggle('hidden', mode !== 'pin');
+  $('code-card').classList.toggle('hidden', mode !== 'code');
   $('actions').classList.toggle('hidden', mode !== 'idle');
 
   const showStatus = mode === 'idle' && (pending || recentlyDenied);
@@ -98,11 +100,28 @@ function openViewer(open) {
 
 $('ask-btn').addEventListener('click', () => show('ask'));
 $('pin-btn').addEventListener('click', () => show('pin'));
+$('code-btn').addEventListener('click', () => show('code'));
 document.querySelectorAll('[data-cancel]').forEach((b) => b.addEventListener('click', () => {
   $('ask-err').textContent = '';
   $('pin-err').textContent = '';
+  $('code-err').textContent = '';
   show('idle');
 }));
+
+async function submitCode() {
+  $('code-err').textContent = '';
+  $('code-send').disabled = true;
+  const r = await sundial.redeemCode($('code').value);
+  $('code-send').disabled = false;
+  if (!r.ok) {
+    $('code-err').textContent = r.error;
+    return;
+  }
+  $('code').value = '';
+  show('idle');
+}
+$('code-send').addEventListener('click', submitCode);
+$('code').addEventListener('keydown', (e) => e.key === 'Enter' && submitCode());
 $('shot').addEventListener('click', () => openViewer(true));
 $('viewer-back').addEventListener('click', () => openViewer(false));
 
