@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="Sundial" width="600"></p>
+
 # Sundial for Windows and Linux
 
 Sundial runs on a child's Windows or Linux PC and enforces the screen time and app limits a parent sets on the Sundial website. The website and server live in the [sundial-server](https://github.com/horalis1/sundial-server) repository.
