@@ -67,6 +67,8 @@ Each Windows account is paired separately. Install once per PC, then pair while 
 
 Five wrong PINs lock the PIN out for 5 minutes. The PIN works offline.
 
+**App hours.** A parent can allow an app only at certain times, on the website's schedule calendar. Opening it outside those times closes it with a message saying when it's allowed again. While it's open, the usual 5-minute and 1-minute warnings come before its time ends.
+
 **App limits.** When an app's daily time runs out, Sundial warns that it will close in 1 minute, then closes it. Blocked apps close as soon as they open. Both notifications have a button to ask for more time.
 
 **What counts as screen time.** Time while the PC is unlocked and someone has used the mouse or keyboard in the last 5 minutes. Apps the parent marks as *Always allowed* don't count.

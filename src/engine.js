@@ -200,7 +200,15 @@ async function enforceApps(status, fg) {
       if (Date.now() < deadline) continue;
     }
     await killPids(pids);
-    if (a.reason === 'blocked') {
+    if (a.reason === 'hours') {
+      const again = a.nextAllowedAt ? `It's allowed again at ${formatClock(Math.round(localParts(new Date(a.nextAllowedAt), tz()).minutes))}.` : "It's not allowed again today.";
+      throttledToast(`hours:${key}`, 30000, {
+        kind: 'block',
+        title: `${a.name} isn't allowed right now`,
+        body: `A parent set the hours for this app. ${again}`,
+        actions: [{ id: `askapp:${key}`, label: 'Ask for more time' }],
+      });
+    } else if (a.reason === 'blocked') {
       throttledToast(`blocked:${key}`, 30000, {
         kind: 'block',
         title: `${a.name} is blocked`,

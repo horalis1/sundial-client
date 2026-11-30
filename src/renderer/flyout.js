@@ -123,7 +123,7 @@ function renderMain() {
   $('apps-box').classList.toggle('hidden', !apps.length);
   $('apps').innerHTML = apps.map((a) => {
     let meta = `${fmtDuration(a.minutes)}`;
-    if (a.status?.blocked) meta += a.status.reason === 'blocked' ? ' · Blocked' : ' · Out of time';
+    if (a.status?.blocked) meta += a.status.reason === 'blocked' ? ' · Blocked' : a.status.reason === 'hours' ? ' · Not allowed now' : ' · Out of time';
     else if (a.status?.remainingSec != null) meta += ` · ${fmtDuration(a.status.remainingSec / 60)} left`;
     return `<div class="app">${ic('apps', 'md')}<span class="grow">${esc(a.name)}</span><span class="meta">${esc(meta)}</span></div>`;
   }).join('');
