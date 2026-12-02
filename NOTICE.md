@@ -16,5 +16,4 @@ These terms apply to every file in this repository, in addition to the GNU GPL:
 
 ## Third-party material
 
-- **Roboto** (`src/renderer/fonts/Roboto.ttf`) is copyright 2011 The Roboto Project Authors and licensed under the SIL Open Font License 1.1, included in `src/renderer/fonts/Roboto-OFL.txt`.
 - npm packages installed at build time keep their own licenses.

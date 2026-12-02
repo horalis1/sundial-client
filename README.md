@@ -5,7 +5,7 @@
 Sundial runs on a child's Windows or Linux PC and enforces the screen time and app limits a parent sets on the Sundial website. The website and server live in the [sundial-server](https://github.com/horalis1/sundial-server) repository.
 
 - **Daily screen time and allowed hours**, shared across all of a child's PCs.
-- **Warnings** at 15, 5 and 1 minute left, then a red countdown above the taskbar clock for the last 10 seconds.
+- **Warnings** at 15, 5 and 1 minute left, then a countdown notification for the last 10 seconds.
 - **A full-screen lock** when time is up or outside allowed hours, with *Ask for more time*, *Parent PIN* and *Sign out*.
 - **Requests for more time** that a parent approves or declines on the website. The PC unlocks within seconds.
 - **App and game limits:** a daily limit per app, or block it completely.

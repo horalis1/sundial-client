@@ -52,7 +52,7 @@ let countdownEndsAt = null;
 const LOCK_COLORS = ['#D9480F', '#2457C5', '#0B7A75', '#C4314B', '#7B4FC9', '#2E7D32', '#4A4A4A'];
 const LEFT_OFF_MAX_WIDTH = 1920;
 const LEFT_OFF_WAIT_MS = 1500;
-const COUNTDOWN_SIZE = { width: 213, height: 96 };
+const COUNTDOWN_SIZE = { width: 380, height: 104 };
 const HIDE_BEFORE_PICTURE_MS = 150;
 
 function appearance() {
@@ -264,12 +264,13 @@ function ensureCountdown() {
   if (countdownWin && !countdownWin.isDestroyed()) return countdownWin;
   countdownWin = new BrowserWindow({
     ...COUNTDOWN_SIZE, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
-    skipTaskbar: true, alwaysOnTop: true, focusable: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
+    skipTaskbar: true, alwaysOnTop: true, focusable: false,
+    backgroundColor: ACRYLIC ? '#00000000' : undefined, backgroundMaterial: ACRYLIC ? 'acrylic' : undefined,
     title: 'Sundial', icon: appIcon(), webPreferences,
   });
   countdownWin.setIgnoreMouseEvents(true);
   countdownWin.setAlwaysOnTop(true, 'screen-saver');
-  countdownWin.loadFile(pageUrl('countdown'));
+  countdownWin.loadFile(pageUrl('countdown'), { query: { acrylic: ACRYLIC ? '1' : '0' } });
   return countdownWin;
 }
 
