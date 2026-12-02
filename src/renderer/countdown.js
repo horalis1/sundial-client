@@ -23,8 +23,13 @@ function paint() {
   requestAnimationFrame(paint);
 }
 
+const card = document.querySelector('.card');
+const reportHeight = () => sundial.countdownHeight(Math.ceil(card.getBoundingClientRect().height));
+new ResizeObserver(reportHeight).observe(card);
+
 sundial.on('countdown', (data) => {
   endsAt = data?.endsAt ?? null;
+  reportHeight();
   if (data?.color) document.documentElement.style.setProperty('--lock', data.color);
 });
 requestAnimationFrame(paint);

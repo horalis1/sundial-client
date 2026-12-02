@@ -48,11 +48,14 @@ let lastTrayState = null;
 let leftOff = null;
 let countdownWin = null;
 let countdownEndsAt = null;
+let countdownHeight = 104;
 
 const LOCK_COLORS = ['#D9480F', '#2457C5', '#0B7A75', '#C4314B', '#7B4FC9', '#2E7D32', '#4A4A4A'];
 const LEFT_OFF_MAX_WIDTH = 1920;
 const LEFT_OFF_WAIT_MS = 1500;
-const COUNTDOWN_SIZE = { width: 380, height: 104 };
+const COUNTDOWN_WIDTH = 380;
+const COUNTDOWN_MIN_HEIGHT = 60;
+const COUNTDOWN_MAX_HEIGHT = 200;
 const HIDE_BEFORE_PICTURE_MS = 150;
 
 function appearance() {
@@ -209,7 +212,7 @@ function setAppearance(changes = {}) {
 }
 
 export function toast(t) {
-  if (lockWanted && t.kind === 'warning') return;
+  if ((lockWanted || countdownEndsAt != null) && t.kind === 'warning') return;
   toastQueue.push({ id: Date.now() + Math.random(), timeoutMs: 8000, ...t });
   if (!currentToast) nextToast();
 }
@@ -263,7 +266,7 @@ function cornerBounds({ width, height }) {
 function ensureCountdown() {
   if (countdownWin && !countdownWin.isDestroyed()) return countdownWin;
   countdownWin = new BrowserWindow({
-    ...COUNTDOWN_SIZE, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
+    width: COUNTDOWN_WIDTH, height: countdownHeight, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
     skipTaskbar: true, alwaysOnTop: true, focusable: false,
     backgroundColor: ACRYLIC ? '#00000000' : undefined, backgroundMaterial: ACRYLIC ? 'acrylic' : undefined,
     title: 'Sundial', icon: appIcon(), webPreferences,
@@ -283,11 +286,15 @@ export function countdown(endsAt) {
   }
   const firstShow = countdownEndsAt == null;
   countdownEndsAt = endsAt;
+  if (firstShow) {
+    toastQueue = toastQueue.filter((t) => t.kind !== 'warning');
+    if (currentToast?.kind === 'warning') nextToast();
+  }
   const win = ensureCountdown();
   const send = () => {
     if (countdownEndsAt == null || win.isDestroyed()) return;
     win.webContents.send('countdown', { endsAt: countdownEndsAt, color: appearance().lockColor });
-    win.setBounds(cornerBounds(COUNTDOWN_SIZE));
+    win.setBounds(cornerBounds({ width: COUNTDOWN_WIDTH, height: countdownHeight }));
     if (!win.isVisible()) win.showInactive();
     win.setAlwaysOnTop(true, 'screen-saver');
     if (firstShow) capture(win, 'countdown', 1500);
@@ -424,6 +431,10 @@ export function init() {
   ipcMain.on('toast:close', () => nextToast());
   ipcMain.on('toast:height', (e, h) => {
     if (toastWin && !toastWin.isDestroyed()) positionToast(Math.max(80, Math.min(240, Math.round(h))));
+  });
+  ipcMain.on('countdown:height', (e, h) => {
+    countdownHeight = Math.max(COUNTDOWN_MIN_HEIGHT, Math.min(COUNTDOWN_MAX_HEIGHT, Math.round(h)));
+    if (countdownWin && !countdownWin.isDestroyed() && countdownEndsAt != null) countdownWin.setBounds(cornerBounds({ width: COUNTDOWN_WIDTH, height: countdownHeight }));
   });
   ipcMain.on('flyout:hide', () => flyoutWin?.hide());
   ipcMain.on('dev:unlock', () => {

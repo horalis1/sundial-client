@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('sundial', {
   toastAction: (id) => ipcRenderer.send('toast:action', id),
   toastClose: () => ipcRenderer.send('toast:close'),
   toastHeight: (h) => ipcRenderer.send('toast:height', h),
+  countdownHeight: (h) => ipcRenderer.send('countdown:height', h),
   hideFlyout: () => ipcRenderer.send('flyout:hide'),
   closeWindow: () => ipcRenderer.send('window:close'),
   devUnlock: () => ipcRenderer.send('dev:unlock'),
