@@ -1,0 +1,17 @@
+body { padding: 0; }
+.toast { padding: 12px 14px 14px 16px; display: flex; flex-direction: column; gap: 10px; animation: in .25s cubic-bezier(.1,.9,.2,1); }
+@keyframes in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.head img { width: 16px; height: 16px; }
+.head .grow { flex: 1; }
+.head .btn.icon { width: 28px; height: 28px; border: 0; background: transparent; }
+.head .btn.icon:hover { background: var(--subtle-hover); }
+.body { display: flex; gap: 12px; align-items: flex-start; }
+.kind { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
+.kind.warning { background: #e9a100; }
+.kind.block { background: #c42b1c; }
+.kind.success { background: #0f7b0f; }
+.kind.info { background: #0f6cbd; }
+.title { font-weight: 600; font-size: 14px; }
+.text { color: var(--text-2); font-size: 13px; line-height: 18px; margin-top: 2px; }
+.actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
