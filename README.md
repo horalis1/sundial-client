@@ -114,4 +114,8 @@ Run a Sundial server locally first (see the server repository). The `--dev` mode
 
 Use the `--name=value` form. Electron can exit early when a bare URL is followed by other arguments.
 
-To build the installer and publish a release, see [BUILDING.md](BUILDING.md).
+To build the installer and publish a release, see [BUILDING.md](BUILDING.md). Releases are signed through SignPath; see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
+## License
+
+Sundial is free software under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE). Copies and modified versions must keep the credit "Based on Sundial by horalis1". The details are in [NOTICE.md](NOTICE.md).

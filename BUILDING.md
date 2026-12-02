@@ -49,33 +49,45 @@ To build them yourself on an Ubuntu machine: `sudo apt install libarchive-tools 
 
 ## Publish a release on GitHub
 
-The workspace's `release-client.ps1` does all of this, including the Linux build: `.\release-client.ps1 -Version 0.3.0`. The manual steps are:
+Releases are built on GitHub Actions, not on a personal computer, so the published installer always comes straight from the tagged source. That's also what SignPath requires before it will sign it.
 
-1. **Raise the version** in `package.json`, commit and push.
-2. **Build** with `npm run dist` (see above).
-3. On GitHub, open the repository and choose **Releases → Draft a new release**.
-4. **Choose a tag:** type `v` plus the version, for example `v0.1.1`, and pick **Create new tag on publish**. Leave the target as `main`.
-5. **Release title:** for example `Sundial 0.1.1`.
-6. **Notes:** a short list of what changed. Mention that Windows may show a SmartScreen warning (*More info → Run anyway*) until the installer is signed.
-7. **Attach** `dist\Sundial-Setup-<version>.exe` by dragging it into the *Attach binaries* box. Wait for the upload to finish; it's about 120 MB.
-8. Click **Publish release**.
-9. To add the Linux packages, open **Actions → Linux → Run workflow** and enter the tag.
+From the workspace, `.\release-client.ps1 -Version 0.3.0`:
+
+1. sets the version and publishes the source,
+2. creates the release `v0.3.0` with notes listing the changes since the last release,
+3. starts the [Release workflow](.github/workflows/release.yml), which builds the Windows installer, sends it to SignPath for signing, attaches it to the release, and runs the [Linux workflow](.github/workflows/linux.yml) for the AppImage, `.deb` and `.pacman` files,
+4. waits for it to finish, which takes about 10 to 15 minutes plus the time until you approve the signing request.
+
+If a release stops halfway, run the same command again: it finishes the existing release instead of making a new one.
+
+Without the script: create the release on GitHub (tag `v<version>`, target `main`), then open **Actions → Release → Run workflow** and enter the tag.
 
 The download link for the latest version is always `https://github.com/horalis1/sundial-client/releases/latest`.
 
 Installed copies don't update themselves. Run the new installer on each PC; it replaces the old version and keeps the pairing.
 
-## Code signing (optional)
+## Code signing with SignPath
 
-Unsigned installers trigger Windows SmartScreen (*"Windows protected your PC"*). To remove the warning, sign the installer with a code-signing certificate, either from a certificate authority (about $100–300 a year) or through Microsoft's Azure Trusted Signing (about $10 a month). electron-builder signs during `npm run dist` when these environment variables are set:
+Sundial's Windows installer is signed for free by the [SignPath Foundation](https://signpath.org/) program for open-source projects. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Until it's set up, the Release workflow attaches an unsigned installer and shows a warning.
 
-```powershell
-$env:CSC_LINK = "C:\path\to\certificate.pfx"
-$env:CSC_KEY_PASSWORD = "certificate password"
-npm run dist
-```
+### One-time setup
 
-Never commit the certificate or its password.
+1. **Turn on two-factor sign-in** for the GitHub account. SignPath requires it for everyone on the project.
+2. **Apply** at [signpath.org](https://signpath.org/) with the repository `https://github.com/horalis1/sundial-client`. SignPath checks that the project is open source and that releases are built by GitHub Actions. Once it's approved, you get a SignPath organization.
+3. **In SignPath** ([app.signpath.io](https://app.signpath.io)):
+   - Add **GitHub** as a trusted build system for the project, and link the `sundial-client` repository.
+   - Make sure the project's **artifact configuration** signs the `.exe` inside the uploaded zip. The default for a single file looks like `<zip-file><pe-file path="*.exe"><authenticode-sign/></pe-file></zip-file>`.
+   - Note the **organization ID**, the **project slug**, the **signing policy slug** (usually `release-signing`) and the **artifact configuration slug** (usually `initial`).
+   - Create an **API token** for a user that's allowed to submit signing requests.
+4. **In GitHub**, open the repository's **Settings → Secrets and variables → Actions**:
+   - Under **Secrets**, add `SIGNPATH_API_TOKEN` with the API token.
+   - Under **Variables**, add `SIGNPATH_ORGANIZATION_ID`. Only add `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG` or `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` if they differ from `sundial-client`, `release-signing` and `initial`.
+
+### Each release
+
+The workflow uploads the unsigned installer to SignPath and waits up to 2 hours. Open [app.signpath.io](https://app.signpath.io), go to **Signing Requests**, check the request, and click **Approve**. The signed installer is then attached to the release.
+
+Signing doesn't stop the SmartScreen warning straight away. It shows a verified publisher instead of "Unknown publisher", and the warning goes away as the certificate builds a download history.
 
 ## Build problems
 

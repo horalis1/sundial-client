@@ -3,6 +3,16 @@ name: Linux
 on:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: false
+        default: ''
+      server:
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       tag:

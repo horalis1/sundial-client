@@ -4,13 +4,14 @@
   "version": "0.2.4",
   "private": true,
   "description": "Sundial for Windows and Linux: enforces screen time and app limits on a child's computer.",
+  "license": "GPL-3.0-or-later",
   "author": "Sundial",
   "type": "module",
   "main": "src/main.js",
   "scripts": {
     "dev": "node scripts/prepare.js && electron . --dev",
     "start": "node scripts/prepare.js && electron .",
-    "dist": "node scripts/prepare.js && electron-builder --win nsis",
+    "dist": "node scripts/prepare.js && electron-builder --win nsis --publish never",
     "test": "node --test \"test/*.test.js\"",
     "dist:linux": "node scripts/prepare.js && electron-builder --linux --publish never"
   },
