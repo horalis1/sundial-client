@@ -22,7 +22,7 @@ Sundial runs on a child's Windows or Linux PC and enforces the screen time and a
 - [Developing](#developing)
 - [Linux: install, X11 and Wayland](LINUX.md)
 - [Building the installer and publishing a release](BUILDING.md)
-- [FAQ](FAQ.md) · [Troubleshooting](TROUBLESHOOTING.md)
+- [FAQ](FAQ.md) · [Troubleshooting](TROUBLESHOOTING.md) · [License credit terms](NOTICE.md)
 
 ## Requirements
 
