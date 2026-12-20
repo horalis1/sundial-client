@@ -1,5 +1,7 @@
 # Notice
 
+[README](README.md) · [Linux](LINUX.md) · [Building](BUILDING.md) · [FAQ](FAQ.md) · [Troubleshooting](TROUBLESHOOTING.md) · **Notice**
+
 Sundial
 Copyright (C) 2026 horalis1
 

@@ -1,5 +1,7 @@
 # Building the installer and publishing a release
 
+[README](README.md) · [Linux](LINUX.md) · **Building** · [FAQ](FAQ.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Notice](NOTICE.md)
+
 ## What you need
 
 - Windows 10 or 11, 64-bit.

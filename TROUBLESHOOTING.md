@@ -1,5 +1,7 @@
 # Sundial for Windows: Troubleshooting
 
+[README](README.md) · [Linux](LINUX.md) · [Building](BUILDING.md) · [FAQ](FAQ.md) · **Troubleshooting** · [Notice](NOTICE.md)
+
 Most problems leave a message in the log file. Open it by pressing **Win+R**, typing `%APPDATA%\Sundial\sundial.log` and pressing Enter. It's per Windows account, so sign in as the child first. It's kept under 1 MB; the previous log is `sundial.log.old`.
 
 ## Installing

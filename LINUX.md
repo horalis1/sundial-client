@@ -1,5 +1,7 @@
 # Sundial on Linux
 
+[README](README.md) · **Linux** · [Building](BUILDING.md) · [FAQ](FAQ.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Notice](NOTICE.md)
+
 Sundial runs on Ubuntu-based and Arch-based distributions on 64-bit PCs, with any desktop: GNOME, KDE Plasma, Xfce, Cinnamon, MATE, LXQt, Budgie, i3 and others.
 
 ## What works where

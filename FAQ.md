@@ -1,5 +1,7 @@
 # Sundial for Windows: FAQ
 
+[README](README.md) · [Linux](LINUX.md) · [Building](BUILDING.md) · **FAQ** · [Troubleshooting](TROUBLESHOOTING.md) · [Notice](NOTICE.md)
+
 ### Can my child just close it?
 There's no Quit option. If it's ended in Task Manager, a watchdog process restarts it within seconds. If both are ended at once, the startup task launches it again within 5 minutes. A parent can turn limits off with the PIN.
 
