@@ -66,7 +66,6 @@ jobs:
             files=(signed/*.exe)
           else
             files=(dist/Sundial-Setup-*.exe)
-            echo "::warning::SignPath isn't set up yet (no SIGNPATH_API_TOKEN secret), so the installer is unsigned."
           fi
           gh release upload "${{ inputs.tag }}" "${files[@]}" --clobber
 

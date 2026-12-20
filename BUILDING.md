@@ -49,14 +49,14 @@ To build them yourself on an Ubuntu machine: `sudo apt install libarchive-tools 
 
 ## Publish a release on GitHub
 
-Releases are built on GitHub Actions, not on a personal computer, so the published installer always comes straight from the tagged source. That's also what SignPath requires before it will sign it.
+Releases are built on GitHub Actions, not on a personal computer, so the published installer always comes straight from the tagged source.
 
 From the workspace, `.\release-client.ps1 -Version 0.3.0`:
 
 1. sets the version and publishes the source,
 2. creates the release `v0.3.0` with notes listing the changes since the last release,
-3. starts the [Release workflow](.github/workflows/release.yml), which builds the Windows installer, sends it to SignPath for signing, attaches it to the release, and runs the [Linux workflow](.github/workflows/linux.yml) for the AppImage, `.deb` and `.pacman` files,
-4. waits for it to finish, which takes about 10 to 15 minutes plus the time until you approve the signing request.
+3. starts the [Release workflow](.github/workflows/release.yml), which builds the Windows installer, attaches it to the release, and runs the [Linux workflow](.github/workflows/linux.yml) for the AppImage, `.deb` and `.pacman` files,
+4. waits for it to finish, which takes about 10 to 15 minutes.
 
 If a release stops halfway, run the same command again: it finishes the existing release instead of making a new one.
 
@@ -66,9 +66,9 @@ The download link for the latest version is always `https://github.com/horalis1/
 
 Installed copies don't update themselves. Run the new installer on each PC; it replaces the old version and keeps the pairing.
 
-## Code signing with SignPath
+## Code signing (not set up yet)
 
-Sundial's Windows installer is signed for free by the [SignPath Foundation](https://signpath.org/) program for open-source projects. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Until it's set up, the Release workflow attaches an unsigned installer and shows a warning.
+The Windows installer is unsigned for now. The Release workflow has a signing step for the free [SignPath Foundation](https://signpath.org/) program, which is skipped until the secrets below exist. SignPath wants an established project, so apply once Sundial has more users. Before applying, add a code signing policy to the homepage and to this repository (SignPath's [conditions](https://signpath.org/terms) list what it must say).
 
 ### One-time setup
 
